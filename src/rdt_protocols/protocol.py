@@ -7,7 +7,16 @@ class Protocol(Enum):
     SAW = 0
     GBN = 1
 
-    def wrap_socket(self, socket, mtu):
+    @classmethod
+    def from_bytes(cls, data):
+        return Protocol(int(data))
+
+    def to_bytes(self):
+        return self.value.to_bytes(1, byteorder='big')
+
+    def wrap_socket(self, socket, mtu, timeout):
         match self.value:
-            case SAW:
-                SAWSocket(socket, mtu)
+            case self.SAW:
+                SAWSocket(socket, mtu, timeout)
+            case self.GBN:
+                pass
