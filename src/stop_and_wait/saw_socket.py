@@ -3,6 +3,7 @@ from socket import timeout as timeout_error
 
 DEFAULT_TIMEOUT = 30
 
+
 class SAWSocket:
     def __init__(self, socket, mtu, timeout=DEFAULT_TIMEOUT):
         self._socket = socket
@@ -25,6 +26,8 @@ class SAWSocket:
                 self._acknowledge()
                 self._recv_seq_number = 1 - self._recv_seq_number
                 return packet.data
+            else:
+                self._acknowledge()
 
     def _acknowledge(self):
         ack_packet = SAWPacket.ack_packet()
@@ -41,7 +44,7 @@ class SAWSocket:
             self._socket.settimeout(self.timeout)
 
             try:
-                packet_bytes = self._socket.recv()
+                packet_bytes = self._socket.recv(self.mtu)
                 packet = SAWPacket.from_bytes(packet_bytes)
 
                 if not packet.is_ack():

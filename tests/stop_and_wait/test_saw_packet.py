@@ -1,6 +1,7 @@
 import unittest
 from src.stop_and_wait.saw_packet import SAWPacket
 
+
 class TestSawPacket(unittest.TestCase):
     def setUp(self):
         self.data = b"hola"

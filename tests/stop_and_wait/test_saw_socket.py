@@ -1,6 +1,7 @@
 import unittest
 from src.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT, SAWPacket
-from socket_mock import SocketMock
+from tests.stop_and_wait.socket_mock import SocketMock
+
 
 class TestSawSocket(unittest.TestCase):
     def setUp(self):
@@ -13,7 +14,6 @@ class TestSawSocket(unittest.TestCase):
         self.data_packet_1 = SAWPacket.data_packet(self.data_1, 1).to_bytes()
         self.ack_packet = SAWPacket.ack_packet().to_bytes()
         self.fin_packet = SAWPacket.fin_packet().to_bytes()
-
 
     def test1_socket_init(self):
         timeout = 10
@@ -82,9 +82,20 @@ class TestSawSocket(unittest.TestCase):
 
         data = self.saw_socket.recv()
 
-        self.assertTrue(self.data_0, data)
+        self.assertEqual(self.data_0, data)
 
-    def test10_recv_closes_when_fin_packet(self):
+    def test10_recv_acknowledges_if_wrong_sequence_number(self):
+        self.socket_mock.send(self.data_packet_1)
+        self.socket_mock.send(self.data_packet_0)
+
+        self.saw_socket.recv()
+
+        packet_bytes = self.socket_mock.recv()
+        packet = SAWPacket.from_bytes(packet_bytes)
+
+        self.assertTrue(packet.is_ack())
+
+    def test11_recv_closes_when_fin_packet(self):
         self.socket_mock.send(self.fin_packet)
 
         data = self.saw_socket.recv()
@@ -92,13 +103,13 @@ class TestSawSocket(unittest.TestCase):
         self.assertIsNone(data)
         self.assertTrue(self.socket_mock.is_closed())
 
-    def test11_recv_raises_exception_when_receiving_ack(self):
+    def test12_recv_raises_exception_when_receiving_ack(self):
         self.socket_mock.send(self.ack_packet)
 
         with self.assertRaises(Exception):
             self.saw_socket.recv()
 
-    def test12_send_sends_packet(self):
+    def test13_send_sends_packet(self):
         self.socket_mock.send(self.ack_packet)
 
         self.saw_socket.send(self.data_0)
@@ -108,14 +119,14 @@ class TestSawSocket(unittest.TestCase):
 
         self.assertEqual(self.data_0, packet.data)
 
-    def test13_send_sets_timeout(self):
+    def test14_send_sets_timeout(self):
         self.socket_mock.send(self.ack_packet)
 
         self.saw_socket.send(self.data_0)
 
         self.assertTrue(self.socket_mock.timeout_was_set())
 
-    def test14_send_sends_another_packet_after_timeout(self):
+    def test15_send_sends_another_packet_after_timeout(self):
         self.socket_mock.send(self.ack_packet)
         self.socket_mock.set_throw_timeout()
 
@@ -129,14 +140,14 @@ class TestSawSocket(unittest.TestCase):
         self.assertEqual(self.data_0, packet_1.data)
         self.assertEqual(self.data_0, packet_2.data)
 
-    def test15_send_resets_timeout(self):
+    def test16_send_resets_timeout(self):
         self.socket_mock.send(self.ack_packet)
 
         self.saw_socket.send(self.data_0)
 
         self.assertEqual(1, self.socket_mock.times_timeout_was_reset)
 
-    def test16_send_resets_timeout_after_timeout(self):
+    def test17_send_resets_timeout_after_timeout(self):
         self.socket_mock.send(self.ack_packet)
         self.socket_mock.set_throw_timeout()
 
@@ -144,14 +155,14 @@ class TestSawSocket(unittest.TestCase):
 
         self.assertEqual(2, self.socket_mock.times_timeout_was_reset)
 
-    def test17_send_flips_sequence_number(self):
+    def test18_send_flips_sequence_number(self):
         self.socket_mock.send(self.ack_packet)
 
         self.saw_socket.send(self.data_0)
 
         self.assertEqual(1, self.saw_socket._send_seq_number)
 
-    def test18_send_timeout_does_not_flip_sequence_number(self):
+    def test19_send_timeout_does_not_flip_sequence_number(self):
         self.socket_mock.send(self.ack_packet)
         self.socket_mock.set_throw_timeout()
 
@@ -159,13 +170,13 @@ class TestSawSocket(unittest.TestCase):
 
         self.assertEqual(1, self.saw_socket._send_seq_number)
 
-    def test19_send_raises_exception_when_receiving_acknowledgement(self):
+    def test20_send_raises_exception_when_receiving_acknowledgement(self):
         self.socket_mock.send(self.fin_packet)
 
         with self.assertRaises(Exception):
             self.saw_socket.send(self.data_0)
 
-    def test20_close_sends_fin_packet(self):
+    def test21_close_sends_fin_packet(self):
         self.socket_mock.send(self.ack_packet)
 
         self.saw_socket.close()
@@ -174,7 +185,7 @@ class TestSawSocket(unittest.TestCase):
 
         self.assertTrue(packet.is_fin())
 
-    def test21_close_closes_socket(self):
+    def test22_close_closes_socket(self):
         self.socket_mock.send(self.ack_packet)
 
         self.saw_socket.close()
