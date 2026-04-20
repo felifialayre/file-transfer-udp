@@ -1,4 +1,7 @@
-class SawPacket:
+from dataclasses import dataclass
+
+@dataclass
+class SAWPacket:
     def __init__(self, data, sequence_number, ack, fin):
         self.data = data
         self.sequence_number = sequence_number
@@ -12,18 +15,16 @@ class SawPacket:
         fin = (packet_bytes[0] & 0x20) != 0
         data = packet_bytes[1:]
 
-        return SawPacket(data, sequence_number, ack, fin)
+        return SAWPacket(data, sequence_number, ack, fin)
 
     def to_bytes(self):
-        packet_bytes = []
         flags = 0
         flags |= self.sequence_number << 7
         flags |= self.ack << 6
         flags |= self.fin << 5
-        packet_bytes.append(flags)
-        packet_bytes.append(self.data)
 
-        return packet_bytes
+        header = bytes([flags])
+        return header + self.data
 
     @classmethod
     def data_packet(cls, data, sequence_number):
@@ -31,14 +32,14 @@ class SawPacket:
 
     @classmethod
     def ack_packet(cls):
-        return cls([], 0, True, False)
+        return cls(b"", 0, True, False)
 
     def is_ack(self):
         return self.ack
 
     @classmethod
     def fin_packet(cls):
-        return cls([], 0, False, True)
+        return cls(b"", 0, False, True)
 
     def is_fin(self):
         return self.fin

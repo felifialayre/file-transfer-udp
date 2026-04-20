@@ -1,10 +1,10 @@
-from saw_packet import SawPacket
+from src.stop_and_wait.saw_packet import SAWPacket
 from socket import timeout as timeout_error
 
-_TIMEOUT_LIMIT = 100
+DEFAULT_TIMEOUT = 30
 
 class SAWSocket:
-    def __init__(self, socket, mtu, timeout=_TIMEOUT_LIMIT):
+    def __init__(self, socket, mtu, timeout=DEFAULT_TIMEOUT):
         self._socket = socket
         self.timeout = timeout
         self.mtu = mtu
@@ -14,22 +14,25 @@ class SAWSocket:
     def recv(self):
         while True:
             packet_bytes = self._socket.recv(self.mtu)
-            packet = SawPacket.from_bytes(packet_bytes)
+            packet = SAWPacket.from_bytes(packet_bytes)
 
             if packet.is_fin():
-                self._server_close()
+                self._receiver_close()
                 return None
+            elif packet.is_ack():
+                raise Exception("Shouldn't receive acknowledgements")
             elif self._recv_seq_number == packet.sequence_number:
                 self._acknowledge()
                 self._recv_seq_number = 1 - self._recv_seq_number
                 return packet.data
 
     def _acknowledge(self):
-        ack_packet = SawPacket.ack_packet()
-        self._socket.send(ack_packet)
+        ack_packet = SAWPacket.ack_packet()
+        ack_packet_bytes = ack_packet.to_bytes()
+        self._socket.send(ack_packet_bytes)
 
     def send(self, data):
-        packet = SawPacket.data_packet(data, self._send_seq_number)
+        packet = SAWPacket.data_packet(data, self._send_seq_number).to_bytes()
         self._send_until_ack(packet)
 
     def _send_until_ack(self, packet):
@@ -39,10 +42,10 @@ class SAWSocket:
 
             try:
                 packet_bytes = self._socket.recv()
-                packet = SawPacket.from_bytes(packet_bytes)
+                packet = SAWPacket.from_bytes(packet_bytes)
 
                 if not packet.is_ack():
-                    continue  # veremos...
+                    raise Exception("Should only receive acknowledgements")
 
             except timeout_error:
                 continue
@@ -53,9 +56,9 @@ class SAWSocket:
             return
 
     def close(self):
-        self._send_until_ack(SawPacket.fin_packet())
+        self._send_until_ack(SAWPacket.fin_packet().to_bytes())
         self._socket.close()
 
-    def _server_close(self):
+    def _receiver_close(self):
         self._acknowledge()
         self._socket.close()
