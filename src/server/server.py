@@ -1,7 +1,7 @@
 from socket import AF_INET, SOCK_DGRAM, socket as skt
 from src.communication.hs_packet import HSPacket
 from src.rdt_protocols.protocol import Protocol
-from src.ftp.ftp import handle
+from src.ftp.ftp import FTP
 import threading
 
 
@@ -41,6 +41,6 @@ class Server:
         wrapped_socket = packet.protocol.wrap_socket(socket, mtu, timeout)
 
         threading.Thread(
-            target=handle,
+            target=FTP.server_handle,
             args=(wrapped_socket, self._storage_dir_path)
         ).start()
