@@ -23,7 +23,7 @@ class Client:
 
     def handshake(self):
         packet = HSPacket.hi_packet(self._mtu, self._protocol, self._timeout)
-        self._socket.sendto(packet, (self._srv_address, self._srv_port))
+        self._socket.sendto(packet.to_bytes(), (self._srv_address, self._srv_port))
 
         while True:
             packet, (address, port) = self._socket.recvfrom(BUFFER_SIZE)

@@ -25,8 +25,8 @@ class FirstPacket:
         file_path_bytes = self.file_path.encode()
         file_name_bytes = self.file_name.encode()
 
-        file_path_len = len(self.file_path).to_bytes(1)
-        file_name_len = len(self.file_name).to_bytes(1)
+        file_path_len = len(file_path_bytes).to_bytes(1)
+        file_name_len = len(file_name_bytes).to_bytes(1)
 
         return (bytes([1 if self._is_download else 0])
                 + file_path_len

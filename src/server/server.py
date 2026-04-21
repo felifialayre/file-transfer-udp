@@ -37,7 +37,7 @@ class Server:
         mtu = max(min(MAX_MTU, packet.mtu), MIN_MTU)
         timeout = max(min(MAX_TIMEOUT, packet.timeout), MIN_TIMEOUT)
 
-        socket.send(HSPacket.response_packet(mtu, timeout, port))
+        socket.send(HSPacket.response_packet(mtu, timeout, port).to_bytes())
         wrapped_socket = packet.protocol.wrap_socket(socket, mtu, timeout)
 
         threading.Thread(

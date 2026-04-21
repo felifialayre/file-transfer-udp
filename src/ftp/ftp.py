@@ -33,8 +33,8 @@ class FTP:
     def recv_file(cls, socket, path):
         try:
             file = open(path, "w")
-        except FileNotFoundError:
-            pass #hay q ver
+        except:
+            return #hay q ver
 
         while packet_bytes := socket.recv(CHUNK_SIZE):
             packet = ChunkPacket.from_bytes(packet_bytes)
@@ -50,11 +50,12 @@ class FTP:
     def send_file(cls, socket, packet):
         try:
             file = open(packet.file_name, "r")
-        except FileNotFoundError:
+        except:
             return
 
         payload = file.read(CHUNK_SIZE-1)
         while payload:
             next_payload = file.read(CHUNK_SIZE-1)
-            socket.send(ChunkPacket(next_payload is not None, payload))
+            packet = ChunkPacket(next_payload is not None, payload)
+            socket.send(packet.to_bytes())
             payload = next_payload

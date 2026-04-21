@@ -14,4 +14,3 @@ class ChunkPacket:
 
     def to_bytes(self):
         return bytes([1 if self.more_chunks else 0]) + self.payload
-        #si casteas el bool con False no anda, y con True creo q te da 0

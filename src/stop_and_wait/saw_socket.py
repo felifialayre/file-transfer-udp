@@ -31,8 +31,7 @@ class SAWSocket:
 
     def _acknowledge(self):
         ack_packet = SAWPacket.ack_packet()
-        ack_packet_bytes = ack_packet.to_bytes()
-        self._socket.send(ack_packet_bytes)
+        self._socket.send(ack_packet.to_bytes())
 
     def send(self, data):
         packet = SAWPacket.data_packet(data, self._send_seq_number).to_bytes()
@@ -40,7 +39,7 @@ class SAWSocket:
 
     def _send_until_ack(self, packet):
         while True:
-            self._socket.send(packet)
+            self._socket.send(packet.to_bytes())
             self._socket.settimeout(self.timeout)
 
             try:
