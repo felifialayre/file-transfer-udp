@@ -1,5 +1,5 @@
-from packets.chunk_packet import ChunkPacket
-from packets.first_packet import FirstPacket
+from src.ftp.packets.chunk_packet import ChunkPacket
+from src.ftp.packets.first_packet import FirstPacket
 
 CHUNK_SIZE = 1500
 

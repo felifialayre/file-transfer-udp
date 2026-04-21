@@ -19,7 +19,7 @@ class HSPacket:
         return HSPacket(mtu, timeout, protocol, port)
 
     def to_bytes(self):
-        protocol = self.protocol.to_bytes(1, "big")
+        protocol = self.protocol.to_bytes()
         mtu = self.mtu.to_bytes(2, "big")
         port = self.port.to_bytes(2, "big")
         timeout = self.timeout.to_bytes(2, "big")
