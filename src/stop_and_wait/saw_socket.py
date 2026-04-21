@@ -34,7 +34,7 @@ class SAWSocket:
         self._socket.send(ack_packet.to_bytes())
 
     def send(self, data):
-        packet = SAWPacket.data_packet(data, self._send_seq_number).to_bytes()
+        packet = SAWPacket.data_packet(data, self._send_seq_number)
         self._send_until_ack(packet)
 
     def _send_until_ack(self, packet):
@@ -58,7 +58,7 @@ class SAWSocket:
             return
 
     def close(self):
-        self._send_until_ack(SAWPacket.fin_packet().to_bytes())
+        self._send_until_ack(SAWPacket.fin_packet())
         self._socket.close()
 
     def _receiver_close(self):
