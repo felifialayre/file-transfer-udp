@@ -14,3 +14,6 @@ class ChunkPacket:
 
     def to_bytes(self):
         return bytes([1 if self.more_chunks else 0]) + self.payload
+
+    def has_more_chunks(self):
+        return self.more_chunks

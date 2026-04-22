@@ -1,4 +1,4 @@
-from src.stop_and_wait.saw_packet import SAWPacket
+from lib.stop_and_wait.saw_packet import SAWPacket
 from socket import timeout as timeout_error
 
 DEFAULT_TIMEOUT = 30

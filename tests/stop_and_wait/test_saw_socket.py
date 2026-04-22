@@ -1,5 +1,5 @@
 import unittest
-from src.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT, SAWPacket
+from lib.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT, SAWPacket
 from tests.stop_and_wait.socket_mock import SocketMock
 
 

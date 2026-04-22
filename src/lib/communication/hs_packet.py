@@ -1,4 +1,3 @@
-from src.rdt_protocols.protocol import Protocol
 from dataclasses import dataclass
 
 
@@ -32,4 +31,3 @@ class HSPacket:
     @classmethod
     def response_packet(cls, mtu, timeout, port):
         return HSPacket(mtu, timeout, port=port)
-

@@ -1,7 +1,6 @@
 from socket import AF_INET, SOCK_DGRAM, socket as skt
-from src.communication.hs_packet import HSPacket
-from src.rdt_protocols.protocol import Protocol
-from src.ftp.ftp import FTP
+from lib.communication.hs_packet import HSPacket
+from lib.ft_protocol.ft_protocol import FTProtocol
 import threading
 
 
@@ -10,6 +9,7 @@ MIN_MTU = 500
 MAX_MTU = 1500
 MIN_TIMEOUT = 5
 MAX_TIMEOUT = 60
+
 
 class Server:
     def __init__(self, address, port, storage_dir_path):
@@ -20,8 +20,8 @@ class Server:
 
     def start(self):
         while True:
-             data, address = self._socket.recvfrom(BUFFER_SIZE)
-             self.handle_new_connection(data, address)
+            data, address = self._socket.recvfrom(BUFFER_SIZE)
+            self.handle_new_connection(data, address)
 
     def handle_new_connection(self, data, address):
         try:
@@ -41,6 +41,6 @@ class Server:
         wrapped_socket = packet.protocol.wrap_socket(socket, mtu, timeout)
 
         threading.Thread(
-            target=FTP.server_handle,
+            target=FTProtocol.server_handle,
             args=(wrapped_socket, self._storage_dir_path)
         ).start()

@@ -1,11 +1,11 @@
 import unittest
-from socket import socket
 
-from rdt_protocols.protocol import Protocol
-from src.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT
+from lib.communication.protocol import Protocol
+from lib.client.client import Client
+from lib.communication.hs_packet import HSPacket
+from lib.stop_and_wait.saw_socket import DEFAULT_TIMEOUT
 from tests.stop_and_wait.socket_mock import SocketMock
-from src.client.client import Client
-from src.communication.hs_packet import HSPacket
+
 
 class TestClient(unittest.TestCase):
     def setUp(self):
@@ -36,4 +36,4 @@ class TestClient(unittest.TestCase):
 
     def test3_client_only_listen_to_server(self):
         pass
-        #tendriamos que hacer que el mock socket guarde en el buffer el address y el port.
+        #tendríamos que hacer que el mock socket guarde en el buffer el address y el port.

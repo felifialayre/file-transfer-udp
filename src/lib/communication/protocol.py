@@ -1,6 +1,5 @@
 from enum import Enum
-
-from src.stop_and_wait.saw_socket import SAWSocket
+from lib.stop_and_wait.saw_socket import SAWSocket
 
 
 class Protocol(Enum):

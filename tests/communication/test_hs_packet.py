@@ -1,5 +1,5 @@
 import unittest
-from src.communication.hs_packet import  HSPacket
+from lib.communication.hs_packet import  HSPacket
 
 
 class TestFirstPacket(unittest.TestCase):
@@ -11,6 +11,7 @@ class TestFirstPacket(unittest.TestCase):
 
     def test1_packet_init(self):
         packet = HSPacket(self.mtu, self.timeout, self.protocol, self.port)
+
         self.assertEqual(self.protocol, packet.protocol)
         self.assertEqual(self.mtu, packet.mtu)
         self.assertEqual(self.port, packet.port)
@@ -22,11 +23,6 @@ class TestFirstPacket(unittest.TestCase):
         packet_bytes = packet.to_bytes()
         packet_from_bytes = HSPacket.from_bytes(packet_bytes)
 
-        self.assertEqual(self.protocol, packet_from_bytes.protocol)
-        self.assertEqual(self.mtu, packet_from_bytes.mtu)
-        self.assertEqual(self.port, packet_from_bytes.port)
-        self.assertEqual(self.timeout, packet_from_bytes.timeout)
-
         self.assertEqual(packet, packet_from_bytes)
 
 
@@ -36,11 +32,13 @@ class TestFirstPacket(unittest.TestCase):
         self.assertEqual(self.protocol, packet.protocol)
         self.assertEqual(self.mtu, packet.mtu)
         self.assertEqual(self.timeout, packet.timeout)
+        self.assertEqual(0, packet.port)
 
 
     def test4_response_packet(self):
-        packet = HSPacket.response_packet(self.mtu, self.timeout, self.port,)
+        packet = HSPacket.response_packet(self.mtu, self.timeout, self.port)
 
         self.assertEqual(self.port, packet.port)
         self.assertEqual(self.mtu, packet.mtu)
         self.assertEqual(self.timeout, packet.timeout)
+        self.assertEqual(0, packet.protocol)
