@@ -1,4 +1,6 @@
 import unittest
+
+from lib.stop_and_wait.saw_packet import HEADER_SIZE
 from lib.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT, SAWPacket
 from tests.stop_and_wait.socket_mock import SocketMock
 
@@ -176,7 +178,20 @@ class TestSawSocket(unittest.TestCase):
         with self.assertRaises(Exception):
             self.saw_socket.send(self.data_0)
 
-    def test21_close_sends_fin_packet(self):
+    def test21_send_caps_data_with_mtu_minus_header_size(self):
+        socket = SAWSocket(self.socket_mock, 5)
+        data = b"testing"
+
+        self.socket_mock.send(self.ack_packet)
+        socket.send(data)
+
+        packet_bytes = self.socket_mock.recv()
+        packet = SAWPacket.from_bytes(packet_bytes)
+
+        self.assertEqual(5 - HEADER_SIZE, len(packet.data))
+        self.assertEqual(data[:5 - HEADER_SIZE], packet.data)
+
+    def test22_close_sends_fin_packet(self):
         self.socket_mock.send(self.ack_packet)
 
         self.saw_socket.close()
@@ -185,7 +200,7 @@ class TestSawSocket(unittest.TestCase):
 
         self.assertTrue(packet.is_fin())
 
-    def test22_close_closes_socket(self):
+    def test23_close_closes_socket(self):
         self.socket_mock.send(self.ack_packet)
 
         self.saw_socket.close()

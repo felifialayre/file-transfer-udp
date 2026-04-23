@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 
 
+HEADER_SIZE = 1
+
 @dataclass
 class SAWPacket:
     def __init__(self, data, sequence_number, ack, fin):
