@@ -8,14 +8,15 @@ class Protocol(Enum):
 
     @classmethod
     def from_bytes(cls, data):
-        return Protocol(int(data))
+        return Protocol(int.from_bytes(data))
 
     def to_bytes(self):
-        return self.value.to_bytes(1, byteorder='big')
+        return self.value.to_bytes(1)
 
     def wrap_socket(self, socket, mtu, timeout):
-        match self.value:
-            case self.SAW:
-                SAWSocket(socket, mtu, timeout)
-            case self.GBN:
+        match self:
+            case Protocol.SAW:
+                return SAWSocket(socket, mtu, timeout)
+            case Protocol.GBN:
                 pass
+        return None
