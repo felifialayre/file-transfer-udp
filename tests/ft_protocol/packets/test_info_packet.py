@@ -1,11 +1,11 @@
 import unittest
-from lib.ft_protocol.packets.info_packet import InfoPacket
+from src.lib.ft_protocol.packets.info_packet import InfoPacket
 
 
 class TestInfoPacket(unittest.TestCase):
     def setUp(self):
-        self.file_path = "/Users/julianalvarez/Desktop/redes/tp1/"
-        self.file_name = "pato.txt"
+        self.file_path = "/Users/Desktop/Lab"
+        self.file_name = "duck.txt"
 
     def test1_packet_init(self):
         packet = InfoPacket(False, self.file_path, self.file_name)

@@ -1,8 +1,8 @@
 import unittest
 
-from lib.stop_and_wait.saw_packet import HEADER_SIZE
-from lib.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT, SAWPacket
-from tests.stop_and_wait.socket_mock import SocketMock
+from src.lib.stop_and_wait.saw_packet import HEADER_SIZE
+from src.lib.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT, SAWPacket
+from tests.mocks.socket_mock import SocketMock
 
 
 class TestSawSocket(unittest.TestCase):
@@ -10,9 +10,9 @@ class TestSawSocket(unittest.TestCase):
         self.socket_mock = SocketMock()
         self.mtu = 1500
         self.saw_socket = SAWSocket(self.socket_mock, self.mtu)
-        self.data_0 = b"hola"
+        self.data_0 = b"hello"
         self.data_packet_0 = SAWPacket.data_packet(self.data_0, 0).to_bytes()
-        self.data_1 = b"chau"
+        self.data_1 = b"goodbye"
         self.data_packet_1 = SAWPacket.data_packet(self.data_1, 1).to_bytes()
         self.ack_packet = SAWPacket.ack_packet().to_bytes()
         self.fin_packet = SAWPacket.fin_packet().to_bytes()

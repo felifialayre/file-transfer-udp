@@ -1,10 +1,10 @@
 import unittest
-from lib.ft_protocol.packets.chunk_packet import ChunkPacket
+from src.lib.ft_protocol.packets.chunk_packet import ChunkPacket
 
 
 class TestChunkPacket(unittest.TestCase):
     def setUp(self):
-        self.data = b"hola"
+        self.data = b"hello"
 
     def test1_packet_init(self):
         packet = ChunkPacket(False, self.data)

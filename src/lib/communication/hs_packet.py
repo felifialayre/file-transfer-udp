@@ -1,5 +1,8 @@
 from dataclasses import dataclass
-from lib.communication.protocol import Protocol
+from src.lib.communication.protocol import Protocol
+
+
+PACKET_SIZE = 7
 
 
 @dataclass
@@ -13,16 +16,16 @@ class HSPacket:
     @classmethod
     def from_bytes(cls, packet_bytes):
         protocol = Protocol(packet_bytes[0])
-        mtu = int.from_bytes(packet_bytes[1:3], "big")
-        port = int.from_bytes(packet_bytes[3:5], "big")
-        timeout = int.from_bytes(packet_bytes[5:7], "big")
+        mtu = int.from_bytes(packet_bytes[1:3])
+        port = int.from_bytes(packet_bytes[3:5])
+        timeout = int.from_bytes(packet_bytes[5:7])
         return HSPacket(mtu, timeout, protocol, port)
 
     def to_bytes(self):
         protocol = self.protocol.to_bytes()
-        mtu = self.mtu.to_bytes(2, "big")
-        port = self.port.to_bytes(2, "big")
-        timeout = self.timeout.to_bytes(2, "big")
+        mtu = self.mtu.to_bytes(2)
+        port = self.port.to_bytes(2)
+        timeout = self.timeout.to_bytes(2)
         return protocol + mtu + port + timeout
 
     @classmethod

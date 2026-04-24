@@ -1,5 +1,5 @@
-from lib.ft_protocol.packets.chunk_packet import ChunkPacket
-from lib.ft_protocol.packets.info_packet import InfoPacket
+from src.lib.ft_protocol.packets.chunk_packet import ChunkPacket
+from src.lib.ft_protocol.packets.info_packet import InfoPacket
 
 CHUNK_SIZE = 1500
 
@@ -60,7 +60,8 @@ class FTProtocol:
             print(f"File not found: {path}")
             return
 
-        payload = file.read(CHUNK_SIZE - 2) # -1 del header de chunk y -1 del header de saw (esto esta raro, ver como mejorar)
+        # -1 del header de chunk y -1 del header de saw (esto esta raro, ver como mejorar)
+        payload = file.read(CHUNK_SIZE - 2)
 
         while payload:
             print("hay payload")

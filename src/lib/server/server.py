@@ -44,16 +44,24 @@ class Server:
         mtu = max(min(MAX_MTU, packet.mtu), MIN_MTU)
         timeout = max(min(MAX_TIMEOUT, packet.timeout), MIN_TIMEOUT)
 
-        self._socket.sendto(HSPacket.response_packet(mtu, timeout, port).to_bytes(), address)
+        self._socket.sendto(
+            HSPacket.response_packet(
+                mtu,
+                timeout,
+                port).to_bytes(),
+            address)
         logger = Logger(log_id=f"SERVER {port}")
-        wrapped_socket = packet.protocol.wrap_socket(socket, mtu, timeout, logger)
+        wrapped_socket = packet.protocol.wrap_socket(
+            socket, mtu, timeout, logger)
 
         threading.Thread(
-            target=self._handle_client,  # Despues de server_handle se deberia quedar esperando por el FIN del socket
+            target=self._handle_client,
+            # Despues de server_handle se deberia quedar esperando por el FIN
+            # del socket
             args=(wrapped_socket, self._storage_dir_path)
         ).start()
 
     @classmethod
     def _handle_client(cls, socket, storage_dir_path):
         FTProtocol.server_handle(socket, storage_dir_path)
-        #aca tenemos que ver de cerrar el socket
+        # aca tenemos que ver de cerrar el socket

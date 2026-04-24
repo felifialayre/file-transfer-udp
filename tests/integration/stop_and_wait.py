@@ -1,8 +1,8 @@
 import threading
 from socket import AF_INET, SOCK_DGRAM, socket as skt
 
-from lib.stop_and_wait.saw_packet import HEADER_SIZE
-from lib.stop_and_wait.saw_socket import SAWSocket
+from src.lib.stop_and_wait.saw_packet import HEADER_SIZE
+from src.lib.stop_and_wait.saw_socket import SAWSocket
 
 
 def sender(socket, mtu, results):
@@ -18,6 +18,7 @@ def sender(socket, mtu, results):
 
     results["sent"] = data
 
+
 def receiver(socket, results):
     data = b''
 
@@ -30,6 +31,7 @@ def receiver(socket, results):
         data += new_data
 
     results["received"] = data
+
 
 def test_stop_and_wait():
     loopback = '127.0.0.1'
@@ -54,8 +56,12 @@ def test_stop_and_wait():
 
     results = {}
 
-    receiver_thread = threading.Thread(target=receiver, args=(saw_socket1, results))
-    sender_thread = threading.Thread(target=sender, args=(saw_socket2, mtu, results))
+    receiver_thread = threading.Thread(
+        target=receiver, args=(
+            saw_socket1, results))
+    sender_thread = threading.Thread(
+        target=sender, args=(
+            saw_socket2, mtu, results))
 
     receiver_thread.start()
     sender_thread.start()

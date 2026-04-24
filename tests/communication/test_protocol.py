@@ -1,7 +1,9 @@
 import unittest
-from lib.communication.protocol import Protocol
-from lib.stop_and_wait.saw_socket import SAWSocket
-from tests.stop_and_wait.socket_mock import SocketMock
+
+from src.lib.logging.null_logger import NullLogger
+from src.lib.communication.protocol import Protocol
+from src.lib.stop_and_wait.saw_socket import SAWSocket
+from tests.mocks.socket_mock import SocketMock
 
 
 class TestProtocol(unittest.TestCase):
@@ -26,6 +28,7 @@ class TestProtocol(unittest.TestCase):
         self.assertEqual(self.gbn, protocol)
 
     def test2_wrap_socket(self):
-        socket = self.saw.wrap_socket(self.socket, self.mtu, self.timeout)
+        socket = self.saw.wrap_socket(
+            self.socket, self.mtu, self.timeout, NullLogger())
 
         self.assertIsInstance(socket, SAWSocket)

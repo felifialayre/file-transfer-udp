@@ -15,9 +15,8 @@ class SocketMock:
     def send(self, data):
         self.recv_buffer.append(data)
 
-    def sendto(self, data, address_port):
+    def sendto(self, data, _address_port):
         self.send(data)
-
 
     def recv(self, _buffer_size=0):
         if self.throw_timeout:
@@ -35,9 +34,6 @@ class SocketMock:
 
     def close(self):
         self.closed = True
-
-    def connect(self, *args):
-        return
 
     def settimeout(self, timeout):
         if timeout is None:

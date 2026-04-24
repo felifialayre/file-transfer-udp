@@ -1,10 +1,10 @@
 import unittest
-from lib.stop_and_wait.saw_packet import SAWPacket
+from src.lib.stop_and_wait.saw_packet import SAWPacket
 
 
 class TestSawPacket(unittest.TestCase):
     def setUp(self):
-        self.data = b"hola"
+        self.data = b"hello"
         self.sequence_number = 0
 
     def test1_packet_init(self):

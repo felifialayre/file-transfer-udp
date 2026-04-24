@@ -11,5 +11,6 @@ def main():
     server = Server(address, port, storage_path, logger)
     server.start()
 
+
 if __name__ == "__main__":
     main()

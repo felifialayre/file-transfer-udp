@@ -1,6 +1,7 @@
 from lib.client.client import Client
 from lib.communication.protocol import Protocol
 
+
 def main():
     file_path = "tests/data/"
     file_name = "20kb.bin"
@@ -12,6 +13,7 @@ def main():
     client.upload(file_path, file_name, protocol)
 
     return
+
 
 if __name__ == "__main__":
     main()

@@ -1,14 +1,14 @@
 import unittest
 import sys
-from lib.logging.logger import Logger, DEFAULT_ID
-from tests.logging.buffer import Buffer
+from src.lib.logging.logger import Logger, DEFAULT_ID
+from tests.mocks.buffer import Buffer
 
 
 class TestLogger(unittest.TestCase):
     def setUp(self):
         self.buffer = Buffer()
         self.id = "1"
-        self.text = "hola"
+        self.text = "hello"
 
     def test1_logger_init(self):
         logger = Logger(self.buffer, self.id, True)
@@ -45,4 +45,3 @@ class TestLogger(unittest.TestCase):
         logger.flush_logs()
 
         self.assertTrue(self.buffer.was_flushed())
-

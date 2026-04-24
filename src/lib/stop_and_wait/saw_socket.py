@@ -1,12 +1,13 @@
-from lib.logging.null_logger import NullLogger
-from lib.stop_and_wait.saw_packet import SAWPacket, HEADER_SIZE
+from src.lib.logging.null_logger import NullLogger
+from src.lib.stop_and_wait.saw_packet import SAWPacket, HEADER_SIZE
 from socket import timeout as timeout_error
 
 DEFAULT_TIMEOUT = 30
 
 
 class SAWSocket:
-    def __init__(self, socket, mtu, timeout=DEFAULT_TIMEOUT, logger=NullLogger()):
+    def __init__(self, socket, mtu, timeout=DEFAULT_TIMEOUT,
+                 logger=NullLogger()):
         self._socket = socket
         self.timeout = timeout
         self.mtu = mtu
@@ -14,7 +15,7 @@ class SAWSocket:
         self._send_seq_number = 0
         self._logger = logger
 
-    def recv(self): #esto deberia recibir el _buff_size??? como hace udp
+    def recv(self):  # esto deberia recibir el _buff_size??? como hace udp
         while True:
             packet_bytes = self._socket.recv(self.mtu)
             self._logger.log("Received bytes")
@@ -43,7 +44,8 @@ class SAWSocket:
         self._socket.send(ack_packet.to_bytes())
 
     def send(self, data):
-        packet = SAWPacket.data_packet(data[:self.mtu - HEADER_SIZE], self._send_seq_number)
+        packet = SAWPacket.data_packet(
+            data[:self.mtu - HEADER_SIZE], self._send_seq_number)
         self._send_until_ack(packet)
 
     def _send_until_ack(self, packet):
