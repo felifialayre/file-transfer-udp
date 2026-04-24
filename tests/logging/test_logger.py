@@ -1,6 +1,6 @@
 import unittest
 import sys
-from src.lib.logging.logger import Logger, DEFAULT_ID
+from lib.logging.logger import Logger, DEFAULT_ID
 from tests.mocks.buffer import Buffer
 
 

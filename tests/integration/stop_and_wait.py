@@ -1,8 +1,8 @@
 import threading
 from socket import AF_INET, SOCK_DGRAM, socket as skt
 
-from src.lib.stop_and_wait.saw_packet import HEADER_SIZE
-from src.lib.stop_and_wait.saw_socket import SAWSocket
+from lib.stop_and_wait.saw_packet import HEADER_SIZE
+from lib.stop_and_wait.saw_socket import SAWSocket
 
 
 def sender(socket, mtu, results):

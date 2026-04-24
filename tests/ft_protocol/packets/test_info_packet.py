@@ -1,5 +1,5 @@
 import unittest
-from src.lib.ft_protocol.packets.info_packet import InfoPacket
+from lib.ft_protocol.packets.info_packet import InfoPacket
 
 
 class TestInfoPacket(unittest.TestCase):

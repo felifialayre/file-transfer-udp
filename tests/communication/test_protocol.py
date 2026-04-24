@@ -1,8 +1,8 @@
 import unittest
 
-from src.lib.logging.null_logger import NullLogger
-from src.lib.communication.protocol import Protocol
-from src.lib.stop_and_wait.saw_socket import SAWSocket
+from lib.logging.null_logger import NullLogger
+from lib.communication.protocol import Protocol
+from lib.stop_and_wait.saw_socket import SAWSocket
 from tests.mocks.socket_mock import SocketMock
 
 

@@ -1,5 +1,5 @@
-from src.lib.ft_protocol.packets.chunk_packet import ChunkPacket
-from src.lib.ft_protocol.packets.info_packet import InfoPacket
+from lib.ft_protocol.packets.chunk_packet import ChunkPacket
+from lib.ft_protocol.packets.info_packet import InfoPacket
 
 CHUNK_SIZE = 1500
 

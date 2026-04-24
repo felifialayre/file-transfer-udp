@@ -1,5 +1,5 @@
-from src.lib.logging.null_logger import NullLogger
-from src.lib.stop_and_wait.saw_packet import SAWPacket, HEADER_SIZE
+from lib.logging.null_logger import NullLogger
+from lib.stop_and_wait.saw_packet import SAWPacket, HEADER_SIZE
 from socket import timeout as timeout_error
 
 DEFAULT_TIMEOUT = 30

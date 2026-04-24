@@ -1,7 +1,7 @@
 import unittest
 
-from src.lib.stop_and_wait.saw_packet import HEADER_SIZE
-from src.lib.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT, SAWPacket
+from lib.stop_and_wait.saw_packet import HEADER_SIZE
+from lib.stop_and_wait.saw_socket import SAWSocket, DEFAULT_TIMEOUT, SAWPacket
 from tests.mocks.socket_mock import SocketMock
 
 

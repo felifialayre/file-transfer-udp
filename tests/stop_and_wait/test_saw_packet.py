@@ -1,5 +1,5 @@
 import unittest
-from src.lib.stop_and_wait.saw_packet import SAWPacket
+from lib.stop_and_wait.saw_packet import SAWPacket
 
 
 class TestSawPacket(unittest.TestCase):

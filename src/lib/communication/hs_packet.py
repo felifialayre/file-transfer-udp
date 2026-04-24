@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from src.lib.communication.protocol import Protocol
+from lib.communication.protocol import Protocol
 
 
 PACKET_SIZE = 7

@@ -1,9 +1,9 @@
 import unittest
 
-from src.lib.communication.protocol import Protocol
-from src.lib.client.client import Client
-from src.lib.communication.hs_packet import HSPacket
-from src.lib.stop_and_wait.saw_socket import DEFAULT_TIMEOUT
+from lib.communication.protocol import Protocol
+from lib.client.client import Client
+from lib.communication.hs_packet import HSPacket
+from lib.stop_and_wait.saw_socket import DEFAULT_TIMEOUT
 from tests.mocks.socket_mock import SocketMock
 
 

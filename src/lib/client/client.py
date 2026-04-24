@@ -1,6 +1,6 @@
-from src.lib.communication.hs_packet import HSPacket
-from src.lib.ft_protocol.ft_protocol import FTProtocol
-from src.lib.logging.null_logger import NullLogger
+from lib.communication.hs_packet import HSPacket
+from lib.ft_protocol.ft_protocol import FTProtocol
+from lib.logging.null_logger import NullLogger
 
 HANDSHAKE_BUFFER_SIZE = 128
 MTU = 1500
