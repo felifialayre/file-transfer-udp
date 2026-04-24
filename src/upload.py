@@ -1,6 +1,6 @@
 from lib.client.client import Client
 from lib.communication.protocol import Protocol
-
+from socket import socket as skt, AF_INET, SOCK_DGRAM
 
 def main():
     file_path = "tests/data/"
@@ -9,7 +9,8 @@ def main():
     sv_port = 35000
     protocol = Protocol.SAW
 
-    client = Client(sv_address, sv_port)
+    socket = skt(AF_INET, SOCK_DGRAM)
+    client = Client(sv_address, sv_port, socket)
     client.upload(file_path, file_name, protocol)
 
     return
