@@ -1,9 +1,10 @@
 from dataclasses import dataclass
+from lib.communication.protocol import Protocol
 
 
 @dataclass
 class HSPacket:
-    def __init__(self, mtu, timeout, protocol=0, port=0):
+    def __init__(self, mtu, timeout, protocol=Protocol.SAW, port=0):
         self.protocol = protocol
         self.mtu = mtu
         self.port = port
@@ -11,7 +12,7 @@ class HSPacket:
 
     @classmethod
     def from_bytes(cls, packet_bytes):
-        protocol = packet_bytes[0]
+        protocol = Protocol(packet_bytes[0])
         mtu = int.from_bytes(packet_bytes[1:3], "big")
         port = int.from_bytes(packet_bytes[3:5], "big")
         timeout = int.from_bytes(packet_bytes[5:7], "big")

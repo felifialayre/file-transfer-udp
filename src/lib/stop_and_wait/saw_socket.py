@@ -14,7 +14,7 @@ class SAWSocket:
         self._send_seq_number = 0
         self._logger = logger
 
-    def recv(self):
+    def recv(self): #esto deberia recibir el _buff_size??? como hace udp
         while True:
             packet_bytes = self._socket.recv(self.mtu)
             self._logger.log("Received bytes")

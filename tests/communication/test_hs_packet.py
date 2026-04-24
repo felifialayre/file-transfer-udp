@@ -1,12 +1,13 @@
 import unittest
 from lib.communication.hs_packet import  HSPacket
+from lib.communication.protocol import Protocol
 
 
 class TestFirstPacket(unittest.TestCase):
     def setUp(self):
         self.mtu = 5
         self.timeout = 10
-        self.protocol = 0
+        self.protocol = Protocol.SAW
         self.port = 100
 
     def test1_packet_init(self):
@@ -41,4 +42,4 @@ class TestFirstPacket(unittest.TestCase):
         self.assertEqual(self.port, packet.port)
         self.assertEqual(self.mtu, packet.mtu)
         self.assertEqual(self.timeout, packet.timeout)
-        self.assertEqual(0, packet.protocol)
+        self.assertEqual(self.protocol, packet.protocol)

@@ -14,12 +14,14 @@ class TestProtocol(unittest.TestCase):
 
     def test1_bytes(self):
         protocol_bytes = self.saw.to_bytes()
-        protocol = Protocol.from_bytes(protocol_bytes)
+        protocol = protocol_bytes[0]
+        protocol = Protocol(protocol)
 
         self.assertEqual(self.saw, protocol)
 
         protocol_bytes = self.gbn.to_bytes()
-        protocol = Protocol.from_bytes(protocol_bytes)
+        protocol = protocol_bytes[0]
+        protocol = Protocol(protocol)
 
         self.assertEqual(self.gbn, protocol)
 
