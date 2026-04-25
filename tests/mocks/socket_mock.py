@@ -5,11 +5,20 @@ class SocketMock:
         self.timeout = False
         self.throw_timeout = False
         self.times_timeout_was_reset = 0
+        self.address = ""
+        self.port = 999
+        self.r_address = ""
+        self.r_port = 999
+        self.wrong_address = False
 
-    def bind(self, *args):
+    def bind(self, address):
+        self.address = address[0]
+        self.port = address[1]
         return
 
-    def connect(self, *args):
+    def connect(self, address):
+        self.r_address = address[0]
+        self.r_port = address[1]
         return
 
     def send(self, data):
@@ -26,11 +35,12 @@ class SocketMock:
         return self.recv_buffer.pop(0)
 
     def recvfrom(self, _buffer_size=0):
-        if self.throw_timeout:
-            self.throw_timeout = False
-            raise TimeoutError
+        recv = self.recv()
 
-        return self.recv_buffer.pop(0), ('127.0.0.1', 1234)
+        if self.wrong_address:
+            self.wrong_address = False
+            return recv, ("", 999)
+        return recv, ("127.0.0.1", 1234)
 
     def close(self):
         self.closed = True
@@ -49,3 +59,9 @@ class SocketMock:
 
     def set_throw_timeout(self):
         self.throw_timeout = True
+
+    def return_wrong_address(self):
+        self.wrong_address = True
+
+    def getsockname(self):
+        return self.address, self.port

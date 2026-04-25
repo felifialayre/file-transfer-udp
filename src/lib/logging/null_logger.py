@@ -1,6 +1,6 @@
 class NullLogger:
     def __init__(self):
-        pass
+        self.log_id = "NULL"
 
     def log(self, text):
         pass

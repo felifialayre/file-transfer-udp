@@ -5,36 +5,41 @@ import threading
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
 
-BUFFER_SIZE = 1024
+HANDSHAKE_BUFFER_SIZE = 128
 MIN_MTU = 500
-MAX_MTU = 1500
+MAX_MTU = 2000
 MIN_TIMEOUT = 5
 MAX_TIMEOUT = 60
 
 
 class Server:
-    def __init__(self, address, port, storage_dir_path, logger=NullLogger()):
+    def __init__(self, address, port, storage_dir_path,
+                 socket, logger=NullLogger()):
         self._address = address
         self._storage_dir_path = storage_dir_path
-        self._socket = skt(AF_INET, SOCK_DGRAM)
+        self._socket = socket
         self._socket.bind((address, port))
         self._logger = logger
 
     def start(self):
         while True:
             self._logger.log("Waiting for new connection")
-            data, address = self._socket.recvfrom(BUFFER_SIZE)
-            self._handle_new_connection(data, address)
+            data, address = self._socket.recvfrom(HANDSHAKE_BUFFER_SIZE)
+            socket = skt(AF_INET, SOCK_DGRAM)
+            socket = self._handshake(data, address, socket)
 
-    def _handle_new_connection(self, data, address):
+            if socket is not None:
+                self._launch_handle_request(socket)
+
+    def _handshake(self, data, address, socket):
         self._logger.log(f"New connection from {address}")
+
         try:
             packet = HSPacket.from_bytes(data)
-        except ValueError:
+        except (ValueError, IndexError):
             self._logger.log("Invalid hi packet")
-            return
+            return None
 
-        socket = skt(AF_INET, SOCK_DGRAM)
         socket.bind((self._address, 0))
         socket.connect(address)
         _, port = socket.getsockname()
@@ -50,18 +55,21 @@ class Server:
                 timeout,
                 port).to_bytes(),
             address)
-        logger = Logger(log_id=f"SERVER {port}")
+        logger = Logger(log_id=f"{self._logger.log_id} {port}")
         wrapped_socket = packet.protocol.wrap_socket(
             socket, mtu, timeout, logger)
 
+        return wrapped_socket
+
+    def _launch_handle_request(self, wrapped_socket):
         threading.Thread(
-            target=self._handle_client,
-            # Despues de server_handle se deberia quedar esperando por el FIN
+            target=self._handle_request,
+            # Después de server_handle se debería quedar esperando por el FIN
             # del socket
             args=(wrapped_socket, self._storage_dir_path)
         ).start()
 
     @classmethod
-    def _handle_client(cls, socket, storage_dir_path):
+    def _handle_request(cls, socket, storage_dir_path):
         FTProtocol.server_handle(socket, storage_dir_path)
         # aca tenemos que ver de cerrar el socket

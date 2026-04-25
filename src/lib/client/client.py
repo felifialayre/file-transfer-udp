@@ -29,6 +29,7 @@ class Client:
 
         while True:
             self._logger.log("Waiting for server response")
+
             packet, (address, port) = self._socket.recvfrom(
                 HANDSHAKE_BUFFER_SIZE)
 
@@ -37,7 +38,12 @@ class Client:
                     f"Message from unknown source: {address}:{port}")
                 continue
 
-            packet = HSPacket.from_bytes(packet)
+            try:
+                packet = HSPacket.from_bytes(packet)
+            except (ValueError, IndexError):
+                self._logger.log("Invalid handshake packet")
+                continue
+
             self._logger.log("Received response")
             self._config_connection(packet, protocol)
 

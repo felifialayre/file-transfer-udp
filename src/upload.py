@@ -2,6 +2,7 @@ from lib.client.client import Client
 from lib.communication.protocol import Protocol
 from socket import socket as skt, AF_INET, SOCK_DGRAM
 
+
 def main():
     file_path = "tests/data/"
     file_name = "20kb.bin"
