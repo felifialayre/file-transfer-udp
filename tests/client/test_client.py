@@ -1,7 +1,7 @@
 import unittest
 
 from lib.communication.protocol import Protocol
-from lib.client.client import Client, MTU, TIMEOUT
+from lib.client.client import Client, TIMEOUT
 from lib.communication.hs_packet import HSPacket
 from lib.logging.null_logger import NullLogger
 from lib.stop_and_wait.saw_socket import SAWSocket
@@ -12,16 +12,15 @@ class TestClient(unittest.TestCase):
     def setUp(self):
         self.socket_mock = SocketMock()
         self.address = '127.0.0.1'
-        self.mtu = 1000
         self.port = 1234
         self.protocol = Protocol.SAW
         self.timeout = 5
         self.client = Client(
-            self.address,
-            self.port,
+            (self.address,
+            self.port),
             self.socket_mock)
         self.response_packet = HSPacket.response_packet(
-            self.mtu, self.timeout, self.port)
+            self.timeout, self.port)
 
     def assert_handshake_response(self):
         self.socket_mock.send(self.response_packet.to_bytes())
@@ -35,25 +34,21 @@ class TestClient(unittest.TestCase):
     def test1_init(self):
         logger = NullLogger()
 
-        client = Client(self.address, self.port, self.socket_mock, logger)
+        client = Client((self.address, self.port), self.socket_mock, logger)
 
-        self.assertEqual(self.address, client._srv_address)
-        self.assertEqual(self.port, client._srv_port)
+        self.assertEqual((self.address, self.port), client._srv_address)
         self.assertEqual(self.socket_mock, client._socket)
         self.assertEqual(logger, client._logger)
-        self.assertEqual(MTU, client._mtu)
         self.assertEqual(TIMEOUT, client._timeout)
         self.assertIsNone(client._wrapped_socket)
 
     def test2_defaults(self):
-        client = Client(self.address, self.port, self.socket_mock)
+        client = Client((self.address, self.port), self.socket_mock)
 
         self.assertIsInstance(client._logger, NullLogger)
 
     def test3_config_connection_overwrites_mtu_and_timeout(self):
         self.client._config_connection(self.response_packet, self.protocol)
-
-        self.assertEqual(self.mtu, self.client._mtu)
         self.assertEqual(self.timeout, self.client._timeout)
 
     def test_4_config_connection_connects_and_wraps_socket(self):
@@ -71,7 +66,6 @@ class TestClient(unittest.TestCase):
         packet_bytes = self.socket_mock.recv()
         packet = HSPacket.from_bytes(packet_bytes)
 
-        self.assertEqual(MTU, packet.mtu)
         self.assertEqual(TIMEOUT, packet.timeout)
         self.assertEqual(self.protocol, packet.protocol)
         self.assertEqual(0, packet.port)
@@ -80,7 +74,7 @@ class TestClient(unittest.TestCase):
         self.assert_handshake_response()
 
     def test_7_handshake_ignores_wrong_address(self):
-        packet = HSPacket(30, 30, Protocol.GBN, 999)
+        packet = HSPacket(30, Protocol.GBN)
         self.socket_mock.return_wrong_address()
         self.socket_mock.send(packet.to_bytes())
 

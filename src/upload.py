@@ -1,20 +1,17 @@
 from lib.client.client import Client
 from lib.communication.protocol import Protocol
 from socket import socket as skt, AF_INET, SOCK_DGRAM
-
+from src.ClientParser import ClientParser
 
 def main():
-    file_path = "tests/data/"
-    file_name = "20kb.bin"
-    sv_address = "127.0.0.1"
-    sv_port = 35000
-    protocol = Protocol.SAW
+    args = ClientParser("upload").parse()
+
+    sv_address = (args.host, args.port)
+    protocol = Protocol(args.protocol)
 
     socket = skt(AF_INET, SOCK_DGRAM)
-    client = Client(sv_address, sv_port, socket)
-    client.upload(file_path, file_name, protocol)
-
-    return
+    client = Client(sv_address, socket)
+    client.upload(args.src, args.name, protocol)
 
 
 if __name__ == "__main__":

@@ -2,20 +2,19 @@ from lib.ft_protocol.packets.chunk_packet import ChunkPacket
 from lib.ft_protocol.packets.info_packet import InfoPacket
 
 CHUNK_SIZE = 1500
-
+HEADER_SIZE = 1
 
 class FTProtocol:
     @classmethod
-    def server_handle(cls, socket, storage_path):
-        packet_bytes = socket.recv()
-        packet = InfoPacket.from_bytes(packet_bytes)
+    def server_handle(cls, socket, storage_path, first_packet_bytes):
+        packet = InfoPacket.from_bytes(first_packet_bytes)
 
         path = storage_path + packet.file_name
 
         if packet.is_download():
-            FTProtocol.send_file(socket, path)
+            return FTProtocol.send_file(socket, path)
         else:
-            FTProtocol.recv_file(socket, path)
+            return FTProtocol.recv_file(socket, path)
 
     @classmethod
     def user_handle(cls, socket, file_path, file_name, is_download):
@@ -25,36 +24,48 @@ class FTProtocol:
         path = packet.file_path + packet.file_name
 
         if is_download:
-            FTProtocol.recv_file(socket, path)
+            return FTProtocol.recv_file(socket, path)
         else:
-            FTProtocol.send_file(socket, path)
+            return FTProtocol.send_file(socket, path)
 
     @classmethod
     def recv_file(cls, socket, path):
         try:
             file = open(path, "wb")
-        except BaseException:
-            return  # hay q ver
+        except (FileNotFoundError, IOError):
+            return False # hay que ver
 
-        while packet_bytes := socket.recv():
-            packet = ChunkPacket.from_bytes(packet_bytes)
+        while True:
+            result = socket.recv(CHUNK_SIZE + HEADER_SIZE)
+
+            if result is None:
+                return True
+
+            packet = ChunkPacket.from_bytes(result.data)
             file.write(packet.payload)
+
             if not packet.more_chunks:
                 file.close()
-                return
+                return False
 
     @classmethod
     def send_file(cls, socket, path):
         try:
             file = open(path, "rb")
-        except BaseException:
-            return
+        except (FileNotFoundError, IOError):
+            return False # hay que ver
 
-        # -1 del header de chunk y -1 del header de saw (esto esta raro, ver como mejorar)
-        payload = file.read(CHUNK_SIZE - 2)
+        payload = file.read(CHUNK_SIZE)
 
         while payload:
-            next_payload = file.read(CHUNK_SIZE - 2)
+            next_payload = file.read(CHUNK_SIZE)
             packet = ChunkPacket(len(next_payload) > 0, payload)
-            socket.send(packet.to_bytes())
+
+            result = socket.send(packet.to_bytes())
+
+            if result.is_fin():
+                return True
+
             payload = next_payload
+
+        return False

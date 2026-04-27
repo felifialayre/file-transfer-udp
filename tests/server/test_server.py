@@ -3,7 +3,7 @@ import unittest
 from lib.communication.hs_packet import HSPacket
 from lib.communication.protocol import Protocol
 from lib.logging.null_logger import NullLogger
-from lib.server.server import Server, MAX_MTU, MIN_MTU, MAX_TIMEOUT, MIN_TIMEOUT
+from lib.server.server import Server, MAX_TIMEOUT, MIN_TIMEOUT
 from lib.stop_and_wait.saw_socket import SAWSocket
 from tests.mocks.socket_mock import SocketMock
 
@@ -19,22 +19,19 @@ class TestServer(unittest.TestCase):
             self.port1,
             self.path,
             self.socket_mock)
-        self.mtu = 1000
         self.timeout = 30
         self.protocol = Protocol.SAW
-        self.hi_packet = HSPacket.hi_packet(
-            self.mtu, self.timeout, self.protocol).to_bytes()
+        self.hi_packet = HSPacket.hi_packet(self.timeout, self.protocol).to_bytes()
         self.address2 = "8.8.8.8"
         self.port2 = 40000
 
-    def assert_handshake(self, packet, mtu, timeout):
+    def assert_handshake(self, packet, timeout):
         self.server._handshake(
             packet, (self.address2, self.port2), self.socket_mock)
 
         packet_bytes = self.socket_mock.recv()
         packet = HSPacket.from_bytes(packet_bytes)
 
-        self.assertEqual(mtu, packet.mtu)
         self.assertEqual(timeout, packet.timeout)
         self.assertEqual(0, packet.port)
         self.assertEqual(Protocol.SAW, packet.protocol)
@@ -61,35 +58,31 @@ class TestServer(unittest.TestCase):
         self.assertIsInstance(server._logger, NullLogger)
 
     def test3_handshake_sends_response(self):
-        self.assert_handshake(self.hi_packet, self.mtu, self.timeout)
+        self.assert_handshake(self.hi_packet, self.timeout)
 
     def test4_handshake_limits_max_mtu(self):
         packet = HSPacket.hi_packet(
-            MAX_MTU + 1,
             self.timeout,
             self.protocol).to_bytes()
-        self.assert_handshake(packet, MAX_MTU, self.timeout)
+        self.assert_handshake(packet, self.timeout)
 
     def test5_handshake_limits_min_mtu(self):
         packet = HSPacket.hi_packet(
-            MIN_MTU - 1,
             self.timeout,
             self.protocol).to_bytes()
-        self.assert_handshake(packet, MIN_MTU, self.timeout)
+        self.assert_handshake(packet, self.timeout)
 
     def test6_handshake_limits_max_timeout(self):
         packet = HSPacket.hi_packet(
-            self.mtu,
             MAX_TIMEOUT + 1,
             self.protocol).to_bytes()
-        self.assert_handshake(packet, self.mtu, MAX_TIMEOUT)
+        self.assert_handshake(packet, MAX_TIMEOUT)
 
     def test7_handshake_limits_min_timeout(self):
         packet = HSPacket.hi_packet(
-            self.mtu,
             MIN_TIMEOUT - 1,
             self.protocol).to_bytes()
-        self.assert_handshake(packet, self.mtu, MIN_TIMEOUT)
+        self.assert_handshake(packet, MIN_TIMEOUT)
 
     def test8_handshake_ends_if_invalid_packet(self):
         result = self.server._handshake(
@@ -115,6 +108,5 @@ class TestServer(unittest.TestCase):
 
         self.assertIsInstance(socket, SAWSocket)
         self.assertEqual(self.socket_mock, socket._socket)
-        self.assertEqual(self.mtu, socket.mtu)
         self.assertEqual(self.timeout, socket.timeout)
         self.assertEqual("NULL 0", socket._logger.log_id)

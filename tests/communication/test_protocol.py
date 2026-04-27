@@ -11,7 +11,6 @@ class TestProtocol(unittest.TestCase):
         self.saw = Protocol.SAW
         self.gbn = Protocol.GBN
         self.socket = SocketMock
-        self.mtu = 1500
         self.timeout = 30
 
     def test1_bytes(self):
@@ -29,6 +28,6 @@ class TestProtocol(unittest.TestCase):
 
     def test2_wrap_socket(self):
         socket = self.saw.wrap_socket(
-            self.socket, self.mtu, self.timeout, NullLogger())
+            self.socket, self.timeout, NullLogger())
 
         self.assertIsInstance(socket, SAWSocket)

@@ -8,10 +8,8 @@ TIMEOUT = 10
 
 
 class Client:
-    def __init__(self, srv_address, srv_port, socket, logger=NullLogger()):
+    def __init__(self, srv_address, socket, logger=NullLogger()):
         self._srv_address = srv_address
-        self._srv_port = srv_port
-        self._mtu = MTU
         self._timeout = TIMEOUT
 
         self._socket = socket
@@ -21,21 +19,18 @@ class Client:
         self._logger = logger
 
     def _handshake(self, protocol):
-        packet = HSPacket.hi_packet(self._mtu, self._timeout, protocol)
-        self._socket.sendto(
-            packet.to_bytes(),
-            (self._srv_address,
-             self._srv_port))
+        packet = HSPacket.hi_packet(self._timeout, protocol)
+        self._socket.sendto(packet.to_bytes(), self._srv_address)
 
         while True:
             self._logger.log("Waiting for server response")
 
-            packet, (address, port) = self._socket.recvfrom(
+            packet, address = self._socket.recvfrom(
                 HANDSHAKE_BUFFER_SIZE)
 
-            if address != self._srv_address or port != self._srv_port:
+            if address != self._srv_address:
                 self._logger.log(
-                    f"Message from unknown source: {address}:{port}")
+                    f"Message from unknown source: {address[0]}:{address[1]}")
                 continue
 
             try:
@@ -50,12 +45,11 @@ class Client:
             return
 
     def _config_connection(self, packet, protocol):
-        self._mtu = packet.mtu
         self._timeout = packet.timeout
 
-        self._socket.connect((self._srv_address, packet.port))
+        self._socket.connect((self._srv_address[0], packet.port))
         self._wrapped_socket = protocol.wrap_socket(
-            self._socket, self._mtu, self._timeout, self._logger)
+            self._socket, self._timeout, self._logger)
 
         self._logger.log("Connected to server")
 
@@ -70,8 +64,13 @@ class Client:
     def _handle_file_operation(
             self, is_download, file_path, file_name, protocol):
         self._handshake(protocol)
-        FTProtocol.user_handle(
+
+        if FTProtocol.user_handle(
             self._wrapped_socket,
             file_path,
             file_name,
-            is_download)
+            is_download):
+
+            return
+
+        self._wrapped_socket.close()

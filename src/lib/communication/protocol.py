@@ -9,10 +9,10 @@ class Protocol(Enum):
     def to_bytes(self):
         return self.value.to_bytes(1)
 
-    def wrap_socket(self, socket, mtu, timeout, logger):
+    def wrap_socket(self, socket, timeout, logger):
         match self:
             case Protocol.SAW:
-                return SAWSocket(socket, mtu, timeout, logger)
+                return SAWSocket(socket, timeout, logger=logger)
             case Protocol.GBN:
                 pass
         return None

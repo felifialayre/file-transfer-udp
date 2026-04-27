@@ -1,18 +1,19 @@
 import threading
 from socket import AF_INET, SOCK_DGRAM, socket as skt
 
-from lib.stop_and_wait.saw_packet import HEADER_SIZE
 from lib.stop_and_wait.saw_socket import SAWSocket
 
 
-def sender(socket, mtu, results):
+CHUNK_SIZE = 1500
+
+def sender(socket, results):
     path = "tests/data/20kb.bin"
 
     with open(path, "rb") as file:
         data = file.read()
 
-    for i in range(0, len(data), mtu - HEADER_SIZE):
-        socket.send(data[i:i + mtu - HEADER_SIZE])
+    for i in range(0, len(data), CHUNK_SIZE):
+        socket.send(data[i:i + CHUNK_SIZE])
 
     socket.close()
 
@@ -23,12 +24,12 @@ def receiver(socket, results):
     data = b''
 
     while True:
-        new_data = socket.recv()
+        result = socket.recv(CHUNK_SIZE)
 
-        if new_data is None:
+        if result.is_fin():
             break
 
-        data += new_data
+        data += result.data
 
     results["received"] = data
 
@@ -49,10 +50,11 @@ def test_stop_and_wait():
     socket2.connect((loopback, port1))
 
     timeout = 0.1
-    mtu = 1500
+    close_acks = 1
+    close_sleeps = 0.05
 
-    saw_socket1 = SAWSocket(socket1, mtu, timeout)
-    saw_socket2 = SAWSocket(socket2, mtu, timeout)
+    saw_socket1 = SAWSocket(socket1, timeout, close_acks, close_sleeps)
+    saw_socket2 = SAWSocket(socket2, timeout, close_acks, close_sleeps)
 
     results = {}
 
@@ -61,7 +63,7 @@ def test_stop_and_wait():
             saw_socket1, results))
     sender_thread = threading.Thread(
         target=sender, args=(
-            saw_socket2, mtu, results))
+            saw_socket2, results))
 
     receiver_thread.start()
     sender_thread.start()
