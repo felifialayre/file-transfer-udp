@@ -13,14 +13,14 @@ class TestLogger(unittest.TestCase):
     def test1_logger_init(self):
         logger = Logger(self.buffer, self.id, True)
 
-        self.assertEqual(self.buffer, logger._output)
+        self.assertEqual(self.buffer, logger.output)
         self.assertEqual(self.id, logger.log_id)
         self.assertTrue(logger.debug)
 
     def test2_logger_defaults(self):
         logger = Logger()
 
-        self.assertEqual(sys.stdout, logger._output)
+        self.assertEqual(sys.stdout, logger.output)
         self.assertEqual(DEFAULT_ID, logger.log_id)
         self.assertFalse(logger.debug)
 

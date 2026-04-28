@@ -4,13 +4,13 @@ from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
 from socket import timeout as timeout_error
 
-TIMEOUT = 5
+TIMEOUT_MS = 70
 
 
 class Client:
     def __init__(self, srv_address, socket, logger=NullLogger()):
         self._srv_address = srv_address
-        self._timeout = TIMEOUT
+        self._timeout_ms = TIMEOUT_MS
 
         self._socket = socket
         self._socket.bind(("0.0.0.0", 0))
@@ -21,15 +21,20 @@ class Client:
         self._logger = logger
 
     def _handshake(self, protocol):
-        packet = HSPacket.hi_packet(self._timeout, protocol)
+        packet = HSPacket.hi_packet(self._timeout_ms, protocol)
 
         while True:
             self._logger.log("Sending hi packet")
-            self._socket.sendto(packet.to_bytes(), self._srv_address)
+
+            try:
+                self._socket.sendto(packet.to_bytes(), self._srv_address)
+            except Exception as e:
+                self._logger.log(e)
+                continue
 
             while True:
                 self._logger.log("Waiting for server response")
-                self._socket.settimeout(TIMEOUT)
+                self._socket.settimeout(self._timeout_ms/1000)
 
                 try:
                     packet, address = self._socket.recvfrom(PACKET_SIZE)
@@ -59,8 +64,11 @@ class Client:
         self._timeout = packet.timeout
 
         self._socket.connect((self._srv_address[0], packet.port))
+        logger = Logger(
+            self._logger.output, log_id=f"{
+                self._logger.log_id} SOCKET")
         self._wrapped_socket = protocol.wrap_socket(
-            self._socket, self._timeout, self._logger)
+            self._socket, self._timeout, logger)
 
         self._logger.log("Connected to server")
 
@@ -76,7 +84,9 @@ class Client:
             self, is_download, file_path, file_name, protocol):
         self._handshake(protocol)
 
-        logger = Logger(log_id=f"{self._logger.log_id} FTP")
+        logger = Logger(
+            self._logger.output, log_id=f"{
+                self._logger.log_id} FTP")
 
         if FTProtocol.user_handle(
                 self._wrapped_socket,

@@ -1,1 +1,1 @@
-python3 src/download.py -d downloads/ -n picture.png
+python3 src/download.py -H "$1" -d downloads/ -n "$2"

@@ -15,7 +15,8 @@ def main():
     }[args.protocol]
 
     socket = skt(AF_INET, SOCK_DGRAM)
-    logger = Logger(log_id="CLIENT")
+    file = open("logs/client.log", "w")
+    logger = Logger(file, log_id="CLIENT", debug=False)
     client = Client(sv_address, socket, logger)
     client.download(args.dst, args.name, protocol)
 

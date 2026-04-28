@@ -4,7 +4,6 @@ from lib.communication.protocol import Protocol
 from lib.client.client import Client, TIMEOUT
 from lib.communication.hs_packet import HSPacket
 from lib.logging.null_logger import NullLogger
-from lib.stop_and_wait.result import Result
 from lib.stop_and_wait.saw_socket import SAWSocket
 from tests.mocks.socket_mock import SocketMock
 
@@ -61,6 +60,9 @@ class TestClient(unittest.TestCase):
         self.assertEqual(self.address, self.socket_mock.r_address)
         self.assertEqual(self.port, self.socket_mock.r_port)
         self.assertIsInstance(self.client._wrapped_socket, SAWSocket)
+        self.assertEqual(
+            "NULL SOCKET",
+            self.client._wrapped_socket._logger.log_id)
 
     def test_5_handshake_sends_hi_message(self):
         self.socket_mock.send(self.response_packet.to_bytes())

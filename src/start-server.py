@@ -6,7 +6,8 @@ from lib.server.server import Server
 
 def main():
     args = ServerParser().parse()
-    logger = Logger(log_id="SERVER", debug=True)
+    file = open("logs/server.log", "w")
+    logger = Logger(file, log_id="SERVER", debug=False)
     socket = skt(AF_INET, SOCK_DGRAM)
 
     server = Server(

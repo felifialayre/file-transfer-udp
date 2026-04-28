@@ -5,8 +5,8 @@ import threading
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
 
-MIN_TIMEOUT = 5
-MAX_TIMEOUT = 60
+MIN_TIMEOUT = 100
+MAX_TIMEOUT = 1000
 
 
 class Server:
@@ -68,8 +68,12 @@ class Server:
         self._logger.log("Sending response packet")
         self._socket.sendto(response_packet,
                             address)
-        logger = Logger(log_id=f"{self._logger.log_id} {port}")
-        wrapped_socket = packet.protocol.wrap_socket(socket, timeout, logger)
+        logger = Logger(
+            self._logger.output, log_id=f"{
+                self._logger.log_id} {port}")
+        socket_logger = Logger(logger.output, log_id=f"{logger.log_id} SOCKET")
+        wrapped_socket = packet.protocol.wrap_socket(
+            socket, timeout, socket_logger)
 
         return wrapped_socket, logger
 
@@ -82,7 +86,7 @@ class Server:
         ).start()
 
     def _handle_request(self, socket, address, logger=NullLogger()):
-        ftp_logger = Logger(log_id=f"{self._logger.log_id} FTP")
+        ftp_logger = Logger(logger.output, log_id=f"{logger.log_id} FTP")
 
         while True:
             logger.log("Waiting for new request")

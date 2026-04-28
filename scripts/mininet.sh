@@ -1,0 +1,1 @@
+sudo python3 topology.py "$1" "$2"

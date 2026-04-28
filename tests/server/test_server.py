@@ -95,7 +95,7 @@ class TestServer(unittest.TestCase):
         self.assertIsInstance(socket, SAWSocket)
         self.assertEqual(self.socket_mock, socket._socket)
         self.assertEqual(self.timeout, socket.timeout)
-        self.assertEqual("NULL 0", socket._logger.log_id)
+        self.assertEqual("NULL 0 SOCKET", socket._logger.log_id)
         self.assertEqual("NULL 0", logger.log_id)
 
     def test10_handshake_saves_client(self):

@@ -1,1 +1,1 @@
-python3 src/start-server.py
+python3 src/start-server.py -H "$1"

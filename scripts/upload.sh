@@ -1,1 +1,1 @@
-python3 src/upload.py -s data/ -n picture.png
+python3 src/upload.py -H "$1" -s data/ -n "$2"
