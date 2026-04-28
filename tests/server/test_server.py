@@ -133,4 +133,3 @@ class TestServer(unittest.TestCase):
             client = self.server._client_ports.get(address)
 
         self.assertIsNone(client)
-

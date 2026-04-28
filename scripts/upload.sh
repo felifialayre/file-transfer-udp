@@ -1,3 +1,1 @@
-cd src/
-
-python3 upload.py -s data/ -n picture.png
+python3 src/upload.py -s data/ -n picture.png

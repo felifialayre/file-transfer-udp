@@ -11,7 +11,7 @@ def main():
 
     server = Server(
         (args.host,
-        args.port),
+         args.port),
         args.storage,
         socket,
         logger,

@@ -88,9 +88,8 @@ class Server:
             logger.log("Waiting for new request")
 
             if FTProtocol.server_handle(
-                socket, self._storage_dir_path, ftp_logger):
+                    socket, self._storage_dir_path, ftp_logger):
                 break
-
 
         logger.log(f"Finished handling {address}")
 

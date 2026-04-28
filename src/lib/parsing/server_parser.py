@@ -1,5 +1,6 @@
 import argparse
 
+
 class ServerParser:
     def __init__(self):
         self._parser = argparse.ArgumentParser(
