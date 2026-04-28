@@ -1,5 +1,6 @@
 import argparse
 
+
 class ClientParser:
     def __init__(self, command):
         self._command = command

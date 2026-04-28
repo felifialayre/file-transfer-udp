@@ -1,22 +1,20 @@
 from socket import AF_INET, SOCK_DGRAM, socket as skt
-from lib.communication.hs_packet import HSPacket
+from lib.communication.hs_packet import HSPacket, PACKET_SIZE
 from lib.ft_protocol.ft_protocol import FTProtocol
 import threading
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
 
-HANDSHAKE_BUFFER_SIZE = 128
 MIN_TIMEOUT = 5
 MAX_TIMEOUT = 60
 
 
 class Server:
-    def __init__(self, address, port, storage_dir_path,
-                 socket, logger=NullLogger()):
+    def __init__(self, address, storage_dir_path, socket, logger=NullLogger()):
         self._address = address
         self._storage_dir_path = storage_dir_path
         self._socket = socket
-        self._socket.bind((address, port))
+        self._socket.bind(address)
         self._logger = logger
         self._client_ports = {}
         self._client_ports_lock = threading.Lock()
@@ -24,19 +22,26 @@ class Server:
     def start(self):
         while True:
             self._logger.log("Waiting for new connection")
-            data, address = self._socket.recvfrom(HANDSHAKE_BUFFER_SIZE)
-            with self._client_ports_lock:
-                packet = self._client_ports.get(address)
+            self._handle_message()
 
-            if packet is not None:
-                self._logger.log(f"Forwarding handshake response to {address}")
-                self._socket.sendto(packet, address)
-            else:
-                socket = skt(AF_INET, SOCK_DGRAM)
-                socket = self._handshake(data, address, socket)
+    def _handle_message(self):
+        data, address = self._socket.recvfrom(PACKET_SIZE)
 
-                if socket is not None:
-                    self._launch_handle_request(socket, address)
+        with self._client_ports_lock:
+            packet = self._client_ports.get(address)
+
+        if packet is not None:
+            self._logger.log(f"Forwarding handshake response to {address}")
+            self._socket.sendto(packet, address)
+        else:
+            self._handle_new_client(data, address)
+
+    def _handle_new_client(self, data, address):
+        socket = skt(AF_INET, SOCK_DGRAM)
+        wrapped_socket = self._handshake(data, address, socket)
+
+        if wrapped_socket is not None:
+            self._launch_handle_request(socket, address)
 
     def _handshake(self, data, address, socket):
         self._logger.log(f"New connection from {address}")
@@ -47,7 +52,7 @@ class Server:
             self._logger.log("Invalid hi packet")
             return None
 
-        socket.bind((self._address, 0))
+        socket.bind((self._address[0], 0))
         socket.connect(address)
         _, port = socket.getsockname()
 
@@ -55,36 +60,33 @@ class Server:
 
         timeout = max(min(MAX_TIMEOUT, packet.timeout), MIN_TIMEOUT)
 
-        response_packet =  HSPacket.response_packet(timeout, port).to_bytes()
+        response_packet = HSPacket.response_packet(timeout, port).to_bytes()
 
         with self._client_ports_lock:
             self._client_ports[address] = response_packet
 
-
+        self._logger.log("Sending response packet")
         self._socket.sendto(response_packet,
-            address)
+                            address)
         logger = Logger(log_id=f"{self._logger.log_id} {port}")
         wrapped_socket = packet.protocol.wrap_socket(socket, timeout, logger)
 
         return wrapped_socket
 
     def _launch_handle_request(self, wrapped_socket, address):
+        self._logger.log(f"Launching handler for {address}")
+
         threading.Thread(
             target=self._handle_request,
             args=(wrapped_socket, address)
         ).start()
 
-    #hace falta un while?
     def _handle_request(self, socket, address):
-        try:
-            while True:
-                result = socket.recv(HANDSHAKE_BUFFER_SIZE) #NACHO fijate que poner aca
+        logger = Logger(log_id=f"{self._logger.log_id} FTP")
 
-                if not result.is_fin():
-                    if FTProtocol.server_handle(socket, self._storage_dir_path, result.data):
-                        break
-                else:
-                    break
-        finally:
-            with self._client_ports_lock:
-                del self._client_ports[address]
+        while not FTProtocol.server_handle(
+                socket, self._storage_dir_path, logger):
+            pass
+
+        with self._client_ports_lock:
+            del self._client_ports[address]

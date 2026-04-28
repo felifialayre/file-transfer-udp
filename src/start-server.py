@@ -2,6 +2,7 @@ from lib.logging.logger import Logger
 from lib.server.server import Server
 from socket import socket as skt, AF_INET, SOCK_DGRAM
 
+
 def main():
     address = "127.0.0.1"
     port = 35000

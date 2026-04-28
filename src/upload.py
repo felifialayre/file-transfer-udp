@@ -1,7 +1,8 @@
 from lib.client.client import Client
 from lib.communication.protocol import Protocol
 from socket import socket as skt, AF_INET, SOCK_DGRAM
-from ClientParser import ClientParser
+from lib.parsing.client_parser import ClientParser
+
 
 def main():
     args = ClientParser("upload").parse()

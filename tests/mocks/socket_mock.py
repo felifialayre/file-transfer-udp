@@ -1,3 +1,6 @@
+from lib.stop_and_wait.result import Result
+
+
 class SocketMock:
     def __init__(self):
         self.recv_buffer = []
@@ -22,7 +25,7 @@ class SocketMock:
         return
 
     def send(self, data):
-        self.recv_buffer.append(data)
+        return Result(False, self.recv_buffer.append(data))
 
     def sendto(self, data, _address_port):
         self.send(data)

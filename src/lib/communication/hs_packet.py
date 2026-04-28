@@ -4,6 +4,7 @@ from lib.communication.protocol import Protocol
 
 PACKET_SIZE = 5
 
+
 @dataclass
 class HSPacket:
     def __init__(self, timeout, protocol=Protocol.SAW, port=0):

@@ -1,39 +1,48 @@
-from lib.ft_protocol.packets.chunk_packet import ChunkPacket
-from lib.ft_protocol.packets.info_packet import InfoPacket
+from lib.ft_protocol.packets.chunk_packet import ChunkPacket, HEADER_SIZE
+from lib.ft_protocol.packets.info_packet import InfoPacket, MAX_SIZE
+from lib.logging.null_logger import NullLogger
 
 CHUNK_SIZE = 1500
-HEADER_SIZE = 1
+
 
 class FTProtocol:
     @classmethod
-    def server_handle(cls, socket, storage_path, first_packet_bytes):
-        packet = InfoPacket.from_bytes(first_packet_bytes)
+    def server_handle(cls, socket, storage_path, logger=NullLogger()):
+        result = socket.recv(MAX_SIZE)
 
-        path = storage_path + packet.file_name
+        if result.is_fin():
+            return True
+
+        packet = InfoPacket.from_bytes(result.data)
+
+        path = storage_path + packet.file_path + packet.file_name
 
         if packet.is_download():
-            return FTProtocol.send_file(socket, path)
+            return FTProtocol.send_file(socket, path, logger)
         else:
-            return FTProtocol.recv_file(socket, path)
+            return FTProtocol.recv_file(socket, path, logger)
 
     @classmethod
-    def user_handle(cls, socket, file_path, file_name, is_download):
+    def user_handle(cls, socket, file_path, file_name,
+                    is_download, logger=NullLogger()):
         packet = InfoPacket(is_download, file_path, file_name)
         socket.send(packet.to_bytes())
 
         path = packet.file_path + packet.file_name
 
         if is_download:
-            return FTProtocol.recv_file(socket, path)
+            return FTProtocol.recv_file(socket, path, logger)
         else:
-            return FTProtocol.send_file(socket, path)
+            return FTProtocol.send_file(socket, path, logger)
 
     @classmethod
-    def recv_file(cls, socket, path):
+    def recv_file(cls, socket, path, logger=NullLogger()):
         try:
             file = open(path, "wb")
         except (FileNotFoundError, IOError):
-            return False # hay que ver
+            logger.log(f"Invalid path: {path}")
+            socket.close()
+            return True
 
         while True:
             result = socket.recv(CHUNK_SIZE + HEADER_SIZE)
@@ -50,11 +59,13 @@ class FTProtocol:
                 return False
 
     @classmethod
-    def send_file(cls, socket, path):
+    def send_file(cls, socket, path, logger=NullLogger()):
         try:
             file = open(path, "rb")
         except (FileNotFoundError, IOError):
-            return False # hay que ver
+            logger.log(f"File {path} not found")
+            socket.close()
+            return True
 
         payload = file.read(CHUNK_SIZE)
 

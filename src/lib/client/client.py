@@ -1,10 +1,10 @@
-from lib.communication.hs_packet import HSPacket
+from lib.communication.hs_packet import HSPacket, PACKET_SIZE
 from lib.ft_protocol.ft_protocol import FTProtocol
+from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
+from socket import timeout as timeout_error
 
-HANDSHAKE_BUFFER_SIZE = 128
-MTU = 1500
-TIMEOUT = 10
+TIMEOUT = 5
 
 
 class Client:
@@ -20,29 +20,38 @@ class Client:
 
     def _handshake(self, protocol):
         packet = HSPacket.hi_packet(self._timeout, protocol)
-        self._socket.sendto(packet.to_bytes(), self._srv_address)
 
         while True:
-            self._logger.log("Waiting for server response")
+            self._logger.log("Sending hi packet")
+            self._socket.sendto(packet.to_bytes(), self._srv_address)
 
-            packet, address = self._socket.recvfrom(
-                HANDSHAKE_BUFFER_SIZE)
+            while True:
+                self._logger.log("Waiting for server response")
+                self._socket.settimeout(TIMEOUT)
 
-            if address != self._srv_address:
-                self._logger.log(
-                    f"Message from unknown source: {address[0]}:{address[1]}")
-                continue
+                try:
+                    packet, address = self._socket.recvfrom(PACKET_SIZE)
 
-            try:
-                packet = HSPacket.from_bytes(packet)
-            except (ValueError, IndexError):
-                self._logger.log("Invalid handshake packet")
-                continue
+                    if address != self._srv_address:
+                        self._logger.log(
+                            f"Message from unknown source: {address[0]}:{address[1]}")
+                        continue
 
-            self._logger.log("Received response")
-            self._config_connection(packet, protocol)
+                    try:
+                        packet = HSPacket.from_bytes(packet)
+                    except (ValueError, IndexError):
+                        self._logger.log("Invalid handshake packet")
+                        continue
 
-            return
+                    self._logger.log("Received response")
+                    self._config_connection(packet, protocol)
+
+                    return
+                except timeout_error:
+                    self._logger.log("Timed out")
+                    break
+                finally:
+                    self._socket.settimeout(None)
 
     def _config_connection(self, packet, protocol):
         self._timeout = packet.timeout
@@ -65,11 +74,14 @@ class Client:
             self, is_download, file_path, file_name, protocol):
         self._handshake(protocol)
 
+        logger = Logger(log_id=f"{self._logger.log_id} FTP")
+
         if FTProtocol.user_handle(
-            self._wrapped_socket,
-            file_path,
-            file_name,
-            is_download):
+                self._wrapped_socket,
+                file_path,
+                file_name,
+                is_download,
+                logger):
             return
 
         self._wrapped_socket.close()

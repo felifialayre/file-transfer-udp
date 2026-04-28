@@ -8,6 +8,7 @@ DEFAULT_TIMEOUT = 30
 DEFAULT_CLOSE_ACKS = 5
 DEFAULT_CLOSE_SLEEP = 1
 
+
 class SAWSocket:
     def __init__(self, socket, timeout=DEFAULT_TIMEOUT, close_acks=DEFAULT_CLOSE_ACKS, close_sleep=DEFAULT_CLOSE_SLEEP,
                  logger=NullLogger()):
@@ -99,6 +100,7 @@ class SAWSocket:
             try:
                 self._acknowledge()
             except ConnectionError:
+                self._logger.log("Receiving end was closed")
                 break
             sleep(self._close_sleep)
         self._logger.log("Closing socket")

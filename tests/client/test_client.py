@@ -17,7 +17,7 @@ class TestClient(unittest.TestCase):
         self.timeout = 5
         self.client = Client(
             (self.address,
-            self.port),
+             self.port),
             self.socket_mock)
         self.response_packet = HSPacket.response_packet(
             self.timeout, self.port)
@@ -30,6 +30,7 @@ class TestClient(unittest.TestCase):
         self.assertEqual(self.address, self.socket_mock.r_address)
         self.assertEqual(self.port, self.socket_mock.r_port)
         self.assertIsInstance(self.client._wrapped_socket, SAWSocket)
+        self.assertEqual(self.timeout, self.client._timeout)
 
     def test1_init(self):
         logger = NullLogger()
@@ -41,13 +42,15 @@ class TestClient(unittest.TestCase):
         self.assertEqual(logger, client._logger)
         self.assertEqual(TIMEOUT, client._timeout)
         self.assertIsNone(client._wrapped_socket)
+        self.assertEqual("0.0.0.0", self.socket_mock.address)
+        self.assertEqual(0, self.socket_mock.port)
 
     def test2_defaults(self):
         client = Client((self.address, self.port), self.socket_mock)
 
         self.assertIsInstance(client._logger, NullLogger)
 
-    def test3_config_connection_overwrites_mtu_and_timeout(self):
+    def test3_config_connection_overwrites_timeout(self):
         self.client._config_connection(self.response_packet, self.protocol)
         self.assertEqual(self.timeout, self.client._timeout)
 
@@ -84,3 +87,17 @@ class TestClient(unittest.TestCase):
         self.socket_mock.send(b"")
 
         self.assert_handshake_response()
+
+    def test_9_handshake_repeats_hi_message_after_timeout(self):
+        self.socket_mock.send(self.response_packet.to_bytes())
+        self.socket_mock.set_throw_timeout()
+
+        self.client._handshake(self.protocol)
+
+        for _ in range(2):
+            packet_bytes = self.socket_mock.recv()
+            packet = HSPacket.from_bytes(packet_bytes)
+
+            self.assertEqual(TIMEOUT, packet.timeout)
+            self.assertEqual(self.protocol, packet.protocol)
+            self.assertEqual(0, packet.port)

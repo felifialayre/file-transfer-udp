@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 
 
+HEADER_SIZE = 1
+
+
 @dataclass
 class ChunkPacket:
     def __init__(self, more_chunks, payload):

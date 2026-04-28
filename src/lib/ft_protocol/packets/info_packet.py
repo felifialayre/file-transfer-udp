@@ -1,12 +1,22 @@
 from dataclasses import dataclass
 
 
+MAX_LEN = 255
+MAX_SIZE = 3 + MAX_LEN * 2
+
+
 @dataclass
 class InfoPacket:
     def __init__(self, is_download, file_path, file_name):
         self._is_download = is_download
         self.file_path = file_path
         self.file_name = file_name
+
+        if len(file_path) > MAX_LEN:
+            raise Exception("file path too long")
+
+        if len(file_name) > MAX_LEN:
+            raise Exception("file name too long")
 
     @classmethod
     def from_bytes(cls, packet_bytes):

@@ -6,6 +6,7 @@ from lib.stop_and_wait.saw_socket import SAWSocket
 
 CHUNK_SIZE = 1500
 
+
 def sender(socket, results):
     path = "tests/data/20kb.bin"
 
