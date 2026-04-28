@@ -70,7 +70,6 @@ class Client:
             file_path,
             file_name,
             is_download):
-
             return
 
         self._wrapped_socket.close()

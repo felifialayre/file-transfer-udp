@@ -74,10 +74,11 @@ class Server:
             args=(wrapped_socket, address)
         ).start()
 
+    #hace falta un while?
     def _handle_request(self, socket, address):
         try:
             while True:
-                result = socket.recv()
+                result = socket.recv(HANDSHAKE_BUFFER_SIZE) #NACHO fijate que poner aca
 
                 if not result.is_fin():
                     if FTProtocol.server_handle(socket, self._storage_dir_path, result.data):

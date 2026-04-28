@@ -1,13 +1,16 @@
 from lib.client.client import Client
 from lib.communication.protocol import Protocol
 from socket import socket as skt, AF_INET, SOCK_DGRAM
-from src.ClientParser import ClientParser
+from ClientParser import ClientParser
 
 def main():
     args = ClientParser("upload").parse()
 
     sv_address = (args.host, args.port)
-    protocol = Protocol(args.protocol)
+    protocol = {
+        "saw": Protocol.SAW,
+        "gbn": Protocol.GBN,
+    }[args.protocol]
 
     socket = skt(AF_INET, SOCK_DGRAM)
     client = Client(sv_address, socket)

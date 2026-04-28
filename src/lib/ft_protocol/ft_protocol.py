@@ -38,7 +38,8 @@ class FTProtocol:
         while True:
             result = socket.recv(CHUNK_SIZE + HEADER_SIZE)
 
-            if result is None:
+            if result.is_fin():
+                file.close()
                 return True
 
             packet = ChunkPacket.from_bytes(result.data)
@@ -67,5 +68,4 @@ class FTProtocol:
                 return True
 
             payload = next_payload
-
         return False
