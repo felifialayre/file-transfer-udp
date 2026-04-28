@@ -14,8 +14,9 @@ class FTProtocol:
             return True
 
         packet = InfoPacket.from_bytes(result.data)
+        logger.log("Received InfoPacket")
 
-        path = storage_path + packet.file_path + packet.file_name
+        path = storage_path + packet.file_name
 
         if packet.is_download():
             return FTProtocol.send_file(socket, path, logger)
@@ -25,10 +26,11 @@ class FTProtocol:
     @classmethod
     def user_handle(cls, socket, file_path, file_name,
                     is_download, logger=NullLogger()):
-        packet = InfoPacket(is_download, file_path, file_name)
+        packet = InfoPacket(is_download, file_name)
+        logger.log("Sending InfoPacket")
         socket.send(packet.to_bytes())
 
-        path = packet.file_path + packet.file_name
+        path = file_path + file_name
 
         if is_download:
             return FTProtocol.recv_file(socket, path, logger)
@@ -37,6 +39,8 @@ class FTProtocol:
 
     @classmethod
     def recv_file(cls, socket, path, logger=NullLogger()):
+        logger.log(f"Receiving file: {path}")
+
         try:
             file = open(path, "wb")
         except (FileNotFoundError, IOError):
@@ -52,14 +56,18 @@ class FTProtocol:
                 return True
 
             packet = ChunkPacket.from_bytes(result.data)
+            logger.log(f"Received file chunk of size: {len(packet.payload)}")
             file.write(packet.payload)
 
             if not packet.more_chunks:
+                logger.log(f"Finished receiving file: {path}")
                 file.close()
                 return False
 
     @classmethod
     def send_file(cls, socket, path, logger=NullLogger()):
+        logger.log(f"Sending file: {path}")
+
         try:
             file = open(path, "rb")
         except (FileNotFoundError, IOError):
@@ -73,10 +81,13 @@ class FTProtocol:
             next_payload = file.read(CHUNK_SIZE)
             packet = ChunkPacket(len(next_payload) > 0, payload)
 
+            logger.log(f"Sending file chunk of size: {len(payload)}")
             result = socket.send(packet.to_bytes())
 
             if result.is_fin():
                 return True
 
             payload = next_payload
+
+        logger.log(f"Finished sending file: {path}")
         return False

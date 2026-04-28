@@ -36,7 +36,7 @@ class ClientParser:
         self._parser.add_argument(
             "-p", "--port",
             type=int,
-            default=8080,
+            default=35000,
             help="server port",
         )
 

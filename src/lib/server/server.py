@@ -38,10 +38,10 @@ class Server:
 
     def _handle_new_client(self, data, address):
         socket = skt(AF_INET, SOCK_DGRAM)
-        wrapped_socket = self._handshake(data, address, socket)
+        wrapped_socket, logger = self._handshake(data, address, socket)
 
         if wrapped_socket is not None:
-            self._launch_handle_request(socket, address)
+            self._launch_handle_request(wrapped_socket, address, logger)
 
     def _handshake(self, data, address, socket):
         self._logger.log(f"New connection from {address}")
@@ -71,22 +71,28 @@ class Server:
         logger = Logger(log_id=f"{self._logger.log_id} {port}")
         wrapped_socket = packet.protocol.wrap_socket(socket, timeout, logger)
 
-        return wrapped_socket
+        return wrapped_socket, logger
 
-    def _launch_handle_request(self, wrapped_socket, address):
+    def _launch_handle_request(self, wrapped_socket, address, logger):
         self._logger.log(f"Launching handler for {address}")
 
         threading.Thread(
             target=self._handle_request,
-            args=(wrapped_socket, address)
+            args=(wrapped_socket, address, logger)
         ).start()
 
-    def _handle_request(self, socket, address):
-        logger = Logger(log_id=f"{self._logger.log_id} FTP")
+    def _handle_request(self, socket, address, logger=NullLogger()):
+        ftp_logger = Logger(log_id=f"{self._logger.log_id} FTP")
 
-        while not FTProtocol.server_handle(
-                socket, self._storage_dir_path, logger):
-            pass
+        while True:
+            logger.log("Waiting for new request")
+
+            if FTProtocol.server_handle(
+                socket, self._storage_dir_path, ftp_logger):
+                break
+
+
+        logger.log(f"Finished handling {address}")
 
         with self._client_ports_lock:
             del self._client_ports[address]

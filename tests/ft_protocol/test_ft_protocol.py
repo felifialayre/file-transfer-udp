@@ -14,8 +14,8 @@ class MyTestCase(unittest.TestCase):
         self.chunk = ChunkPacket(True, self.data).to_bytes()
         self.last_chunk = ChunkPacket(False, self.data).to_bytes()
         self.socket_mock = SocketMock()
-        self.d_info_packet = InfoPacket(True, "data/", "hello.txt").to_bytes()
-        self.u_info_packet = InfoPacket(False, "data/", "hi.txt").to_bytes()
+        self.d_info_packet = InfoPacket(True, "hello.txt").to_bytes()
+        self.u_info_packet = InfoPacket(False, "hi.txt").to_bytes()
 
     def test1_recv_file_ends_when_no_more_chunks(self):
         self.socket_mock.send(Result(False, self.chunk))
@@ -83,7 +83,7 @@ class MyTestCase(unittest.TestCase):
     def test7_server_handle_sends_when_download(self):
         self.socket_mock.send(Result(False, self.d_info_packet))
 
-        closed = FTProtocol.server_handle(self.socket_mock, "tests/")
+        closed = FTProtocol.server_handle(self.socket_mock, "tests/data/")
 
         self.assertFalse(closed)
 
@@ -96,7 +96,7 @@ class MyTestCase(unittest.TestCase):
         self.socket_mock.send(Result(False, self.u_info_packet))
         self.socket_mock.send(Result(False, self.last_chunk))
 
-        closed = FTProtocol.server_handle(self.socket_mock, "tests/")
+        closed = FTProtocol.server_handle(self.socket_mock, "tests/data/")
 
         self.assertFalse(closed)
 
@@ -114,7 +114,6 @@ class MyTestCase(unittest.TestCase):
         info_packet = InfoPacket.from_bytes(self.socket_mock.recv())
 
         self.assertFalse(info_packet.is_download())
-        self.assertEqual("tests/data/", info_packet.file_path)
         self.assertEqual("hello.txt", info_packet.file_name)
 
         packet = ChunkPacket.from_bytes(self.socket_mock.recv())
@@ -132,7 +131,6 @@ class MyTestCase(unittest.TestCase):
         info_packet = InfoPacket.from_bytes(self.socket_mock.recv())
 
         self.assertTrue(info_packet.is_download())
-        self.assertEqual("tests/data/", info_packet.file_path)
         self.assertEqual("hi.txt", info_packet.file_name)
 
         file = open(self.path, "r")

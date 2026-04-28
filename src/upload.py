@@ -1,6 +1,8 @@
 from lib.client.client import Client
 from lib.communication.protocol import Protocol
 from socket import socket as skt, AF_INET, SOCK_DGRAM
+
+from lib.logging.logger import Logger
 from lib.parsing.client_parser import ClientParser
 
 
@@ -14,7 +16,8 @@ def main():
     }[args.protocol]
 
     socket = skt(AF_INET, SOCK_DGRAM)
-    client = Client(sv_address, socket)
+    logger = Logger(log_id="CLIENT")
+    client = Client(sv_address, socket, logger)
     client.upload(args.src, args.name, protocol)
 
 

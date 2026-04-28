@@ -4,6 +4,7 @@ from lib.communication.protocol import Protocol
 from lib.client.client import Client, TIMEOUT
 from lib.communication.hs_packet import HSPacket
 from lib.logging.null_logger import NullLogger
+from lib.stop_and_wait.result import Result
 from lib.stop_and_wait.saw_socket import SAWSocket
 from tests.mocks.socket_mock import SocketMock
 

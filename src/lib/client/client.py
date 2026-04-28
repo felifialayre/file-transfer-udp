@@ -15,6 +15,8 @@ class Client:
         self._socket = socket
         self._socket.bind(("0.0.0.0", 0))
 
+        logger.log(f"Binded to {self._socket.getsockname()}")
+
         self._wrapped_socket = None
         self._logger = logger
 

@@ -4,6 +4,7 @@ from lib.communication.hs_packet import HSPacket
 from lib.communication.protocol import Protocol
 from lib.logging.null_logger import NullLogger
 from lib.server.server import Server, MAX_TIMEOUT, MIN_TIMEOUT
+from lib.stop_and_wait.result import Result
 from lib.stop_and_wait.saw_socket import SAWSocket
 from tests.mocks.socket_mock import SocketMock
 
@@ -88,13 +89,14 @@ class TestServer(unittest.TestCase):
         self.assertEqual(self.address2[1], self.socket_mock.r_port)
 
     def test9_handshake_wraps_socket(self):
-        socket = self.server._handshake(
+        socket, logger = self.server._handshake(
             self.hi_packet, self.address2, self.socket_mock)
 
         self.assertIsInstance(socket, SAWSocket)
         self.assertEqual(self.socket_mock, socket._socket)
         self.assertEqual(self.timeout, socket.timeout)
         self.assertEqual("NULL 0", socket._logger.log_id)
+        self.assertEqual("NULL 0", logger.log_id)
 
     def test10_handshake_saves_client(self):
         self.server._handshake(
@@ -117,3 +119,18 @@ class TestServer(unittest.TestCase):
         sent_packet = self.socket_mock.recv()
 
         self.assertEqual(packet, sent_packet)
+
+    def test12_handle_request_deletes_client(self):
+        self.socket_mock.send(Result(True))
+        address = ("127.0.0.1", 1234)
+
+        with self.server._client_ports_lock:
+            self.server._client_ports[address] = None
+
+        self.server._handle_request(self.socket_mock, address)
+
+        with self.server._client_ports_lock:
+            client = self.server._client_ports.get(address)
+
+        self.assertIsNone(client)
+
