@@ -1,10 +1,10 @@
 import sys
+from time import perf_counter
 
 from mininet.link import TCLink
 from mininet.topo import Topo
 from mininet.net import Mininet
 from mininet.node import OVSController
-import time
 
 
 class LinearTopology(Topo):
@@ -24,11 +24,13 @@ def run(client_script, file):
     client = net.get('client')
     server = net.get('server')
 
-    server.cmd(f'bash scripts/server.sh {server.IP()} &')
+    server.cmd(f'bash scripts/server.sh {server.IP()} 35000 &')
 
-    start = time.time()
-    client.cmd(f'bash scripts/{client_script} {server.IP()} {file}')
-    request_time = time.time() - start
+    start = perf_counter()
+
+    client.cmd(f'bash scripts/{client_script} {server.IP()} 35000 {file}')
+
+    request_time = perf_counter() - start
 
     net.stop()
     return request_time

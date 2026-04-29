@@ -1,1 +1,1 @@
-python3 src/upload.py -H "$1" -s data/ -n "$2"
+python3 src/upload.py -H "$1" -p "$2" -s data/ -n "$3" -r saw

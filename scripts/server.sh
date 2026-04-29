@@ -1,1 +1,1 @@
-python3 src/start-server.py -H "$1"
+python3 src/start-server.py -H "$1" -p "$2" -s storage/

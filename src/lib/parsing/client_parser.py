@@ -34,14 +34,14 @@ class ClientParser:
 
         self._parser.add_argument(
             "-H", "--host",
-            default="127.0.0.1",
+            required=True,
             help="server IP address",
         )
 
         self._parser.add_argument(
             "-p", "--port",
             type=int,
-            default=35000,
+            required=True,
             help="server port",
         )
 
@@ -53,7 +53,7 @@ class ClientParser:
 
         self._parser.add_argument(
             "-r", "--protocol",
-            default="saw",
+            required=True,
             choices=["saw", "gbn"],
             help="error recovery protocol",
         )
@@ -89,7 +89,7 @@ class ClientParser:
 
         socket = skt(AF_INET, SOCK_DGRAM)
         file = open("logs/client.log", "w")
-        logger = Logger(file, log_id="CLIENT", debug=False)
+        logger = Logger(file, log_id="CLIENT", debug=True)
         client = Client(sv_address, socket, logger)
 
         if command == "upload":

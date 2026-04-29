@@ -27,20 +27,20 @@ class ServerParser:
 
         self._parser.add_argument(
             "-H", "--host",
-            default="127.0.0.1",
+            required=True,
             help="service IP address",
         )
 
         self._parser.add_argument(
             "-p", "--port",
             type=int,
-            default=35000,
+            required=True,
             help="service port",
         )
 
         self._parser.add_argument(
             "-s", "--storage",
-            default="storage/",
+            required=True,
             help="storage dir path",
         )
 
