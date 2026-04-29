@@ -50,12 +50,10 @@ def test_stop_and_wait():
     socket1.connect((loopback, port2))
     socket2.connect((loopback, port1))
 
-    timeout = 0.1
     close_acks = 1
-    close_sleeps = 0.05
 
-    saw_socket1 = SAWSocket(socket1, timeout, close_acks, close_sleeps)
-    saw_socket2 = SAWSocket(socket2, timeout, close_acks, close_sleeps)
+    saw_socket1 = SAWSocket(socket1, close_acks)
+    saw_socket2 = SAWSocket(socket2, close_acks)
 
     results = {}
 
@@ -69,7 +67,7 @@ def test_stop_and_wait():
     receiver_thread.start()
     sender_thread.start()
 
-    receiver_thread.join(timeout=0.1)
-    sender_thread.join(timeout=0.1)
+    receiver_thread.join(timeout=0.6)
+    sender_thread.join(timeout=0.6)
 
     assert results["sent"] == results["received"]

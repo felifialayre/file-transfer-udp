@@ -1,40 +1,35 @@
-from lib.communication.hs_packet import HSPacket, PACKET_SIZE
+from lib.communication.hi_packet import HIPacket
+from lib.communication.response_packet import ResponsePacket, PACKET_SIZE
 from lib.ft_protocol.ft_protocol import FTProtocol
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
 from socket import timeout as timeout_error
 
-TIMEOUT_MS = 70
+TIMEOUT = 1
 
 
 class Client:
     def __init__(self, srv_address, socket, logger=NullLogger()):
         self._srv_address = srv_address
-        self._timeout_ms = TIMEOUT_MS
 
         self._socket = socket
         self._socket.bind(("0.0.0.0", 0))
 
-        logger.log(f"Binded to {self._socket.getsockname()}")
+        logger.log(f"Bound to {self._socket.getsockname()}")
 
         self._wrapped_socket = None
         self._logger = logger
 
     def _handshake(self, protocol):
-        packet = HSPacket.hi_packet(self._timeout_ms, protocol)
+        packet = HIPacket(protocol)
 
         while True:
             self._logger.log("Sending hi packet")
-
-            try:
-                self._socket.sendto(packet.to_bytes(), self._srv_address)
-            except Exception as e:
-                self._logger.log(e)
-                continue
+            self._socket.sendto(packet.to_bytes(), self._srv_address)
 
             while True:
                 self._logger.log("Waiting for server response")
-                self._socket.settimeout(self._timeout_ms/1000)
+                self._socket.settimeout(TIMEOUT)
 
                 try:
                     packet, address = self._socket.recvfrom(PACKET_SIZE)
@@ -45,8 +40,8 @@ class Client:
                         continue
 
                     try:
-                        packet = HSPacket.from_bytes(packet)
-                    except (ValueError, IndexError):
+                        packet = ResponsePacket.from_bytes(packet)
+                    except (ValueError, IndexError, TypeError):
                         self._logger.log("Invalid handshake packet")
                         continue
 
@@ -61,17 +56,14 @@ class Client:
                     self._socket.settimeout(None)
 
     def _config_connection(self, packet, protocol):
-        self._timeout = packet.timeout
-
         self._socket.connect((self._srv_address[0], packet.port))
         logger = Logger(
             self._logger.output, log_id=f"{
                 self._logger.log_id} SOCKET")
         self._wrapped_socket = protocol.wrap_socket(
-            self._socket, self._timeout, logger)
+            self._socket, logger)
 
         self._logger.log("Connected to server")
-
         return
 
     def upload(self, file_path, file_name, protocol):

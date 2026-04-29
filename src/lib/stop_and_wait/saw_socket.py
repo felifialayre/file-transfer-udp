@@ -1,28 +1,24 @@
-from random import sample
 from time import sleep, perf_counter
 from lib.logging.null_logger import NullLogger
 from lib.stop_and_wait.saw_packet import SAWPacket, HEADER_SIZE
 from lib.stop_and_wait.result import Result
 from socket import timeout as timeout_error
 
-DEFAULT_TIMEOUT = 500
 DEFAULT_CLOSE_ACKS = 5
-DEFAULT_CLOSE_SLEEP = 1
 ALPHA = 0.125
 BETA = 0.25
-INIT_TIMEOUT_INTERVAL = 1
+INIT_TIMEOUT_INTERVAL = 0.5
+MIN_TIMEOUT = 0.005
 
 class SAWSocket:
-    def __init__(self, socket, timeout=DEFAULT_TIMEOUT, close_acks=DEFAULT_CLOSE_ACKS, close_sleep=DEFAULT_CLOSE_SLEEP,
-                 logger=NullLogger()):
+    def __init__(self, socket, close_acks=DEFAULT_CLOSE_ACKS, logger=NullLogger()):
         self._socket = socket
         self._close_acks = close_acks
-        self._close_sleep = close_sleep
         self._recv_seq_number = 0
         self._send_seq_number = 0
         self._logger = logger
 
-        self._estimated_rtt = -1
+        self._estimated_rtt = 0
         self._dev_rtt = 0
         self._timeout_interval = INIT_TIMEOUT_INTERVAL
 
@@ -33,7 +29,7 @@ class SAWSocket:
 
             try:
                 packet = SAWPacket.from_bytes(packet_bytes)
-            except (ValueError, IndexError):
+            except (ValueError, IndexError, TypeError):
                 self._logger.log("Invalid SAW packet")
                 continue
 
@@ -64,7 +60,7 @@ class SAWSocket:
         return self._send_until_ack(packet)
 
     def _send_until_ack(self, packet):
-        retransmited = False
+        retransmitted = False
         while True:
             self._logger.log("Sending packet")
             self._socket.send(packet.to_bytes())
@@ -87,18 +83,18 @@ class SAWSocket:
 
             except timeout_error:
                 self._handle_timeout()
-                retransmited = True
+                retransmitted = True
                 continue
-            except (ValueError, IndexError):
+            except (ValueError, IndexError, TypeError):
                 self._logger.log("Invalid SAW packet")
-                retransmited = True
+                retransmitted = True
                 continue
             finally:
                 self._socket.settimeout(None)
 
             self._logger.log("ACK packet")
 
-            if not retransmited:
+            if not retransmitted:
                 sample_rtt = perf_counter() - start
                 self._re_estimate_timeout_interval(sample_rtt)
 
@@ -117,7 +113,7 @@ class SAWSocket:
             except ConnectionError:
                 self._logger.log("Receiving end was closed")
                 break
-            sleep(self._close_sleep)
+            sleep(self._timeout_interval)
         self._logger.log("Closing socket")
         self._socket.close()
 
@@ -127,9 +123,10 @@ class SAWSocket:
 
     def _re_estimate_timeout_interval(self, sample_rtt):
         self._dev_rtt = (1 - BETA) * self._dev_rtt + BETA * abs(sample_rtt - self._estimated_rtt)
-        if self._estimated_rtt < 0:
+
+        if self._estimated_rtt == 0:
             self._estimated_rtt = sample_rtt
         else:
-            self._estimated_rtt = (1-ALPHA)*self._estimated_rtt + ALPHA*sample_rtt
+            self._estimated_rtt = (1 - ALPHA) * self._estimated_rtt + ALPHA * sample_rtt
 
-        self._timeout_interval = self._estimated_rtt + 4 * self._dev_rtt
+        self._timeout_interval = max(self._estimated_rtt + 4 * self._dev_rtt, MIN_TIMEOUT)

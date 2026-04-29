@@ -1,12 +1,10 @@
 from socket import AF_INET, SOCK_DGRAM, socket as skt
-from lib.communication.hs_packet import HSPacket, PACKET_SIZE
+from lib.communication.response_packet import ResponsePacket
+from lib.communication.hi_packet import HIPacket, PACKET_SIZE
 from lib.ft_protocol.ft_protocol import FTProtocol
 import threading
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
-
-MIN_TIMEOUT = 100
-MAX_TIMEOUT = 1000
 
 
 class Server:
@@ -28,11 +26,11 @@ class Server:
         data, address = self._socket.recvfrom(PACKET_SIZE)
 
         with self._client_ports_lock:
-            packet = self._client_ports.get(address)
+            port = self._client_ports.get(address)
 
-        if packet is not None:
+        if port is not None:
             self._logger.log(f"Forwarding handshake response to {address}")
-            self._socket.sendto(packet, address)
+            self._socket.sendto(ResponsePacket(port).to_bytes(), address)
         else:
             self._handle_new_client(data, address)
 
@@ -47,8 +45,8 @@ class Server:
         self._logger.log(f"New connection from {address}")
 
         try:
-            packet = HSPacket.from_bytes(data)
-        except (ValueError, IndexError):
+            packet = HIPacket.from_bytes(data)
+        except (ValueError, IndexError, TypeError):
             self._logger.log("Invalid hi packet")
             return None
 
@@ -58,12 +56,10 @@ class Server:
 
         self._logger.log(f"Connected to {address[0]}:{address[1]}")
 
-        timeout = max(min(MAX_TIMEOUT, packet.timeout), MIN_TIMEOUT)
-
-        response_packet = HSPacket.response_packet(timeout, port).to_bytes()
+        response_packet = ResponsePacket(port).to_bytes()
 
         with self._client_ports_lock:
-            self._client_ports[address] = response_packet
+            self._client_ports[address] = port
 
         self._logger.log("Sending response packet")
         self._socket.sendto(response_packet,
@@ -73,7 +69,7 @@ class Server:
                 self._logger.log_id} {port}")
         socket_logger = Logger(logger.output, log_id=f"{logger.log_id} SOCKET")
         wrapped_socket = packet.protocol.wrap_socket(
-            socket, timeout, socket_logger)
+            socket, socket_logger)
 
         return wrapped_socket, logger
 

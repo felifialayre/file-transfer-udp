@@ -89,5 +89,6 @@ class FTProtocol:
 
             payload = next_payload
 
+        file.close()
         logger.log(f"Finished sending file: {path}")
         return False

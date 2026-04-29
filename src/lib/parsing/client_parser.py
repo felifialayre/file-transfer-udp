@@ -1,5 +1,10 @@
 import argparse
 
+from lib.client.client import Client
+from lib.communication.protocol import Protocol
+from lib.logging.logger import Logger
+from socket import socket as skt, AF_INET, SOCK_DGRAM
+
 
 class ClientParser:
     def __init__(self, command):
@@ -69,5 +74,26 @@ class ClientParser:
         else:
             raise ValueError(f"Unknown command: {self._command}")
 
-    def parse(self):
+    def _parse(self):
         return self._parser.parse_args()
+
+    @classmethod
+    def parse_client(cls, command):
+        args = ClientParser(command)._parse()
+
+        sv_address = (args.host, args.port)
+        protocol = {
+            "saw": Protocol.SAW,
+            "gbn": Protocol.GBN,
+        }[args.protocol]
+
+        socket = skt(AF_INET, SOCK_DGRAM)
+        file = open("logs/client.log", "w")
+        logger = Logger(file, log_id="CLIENT", debug=False)
+        client = Client(sv_address, socket, logger)
+
+        if command == "upload":
+            client.upload(args.src, args.name, protocol)
+        elif command == "download":
+            client.download(args.dst, args.name, protocol)
+        file.close()
