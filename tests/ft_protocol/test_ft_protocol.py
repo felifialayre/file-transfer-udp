@@ -106,7 +106,7 @@ class MyTestCase(unittest.TestCase):
         self.assertEqual("hi", line)
 
     def test9_user_handle_sends_when_upload(self):
-        closed = FTProtocol.user_handle(
+        closed = FTProtocol.client_handle(
             self.socket_mock, "tests/data/", "hello.txt", False)
 
         self.assertFalse(closed)
@@ -123,7 +123,7 @@ class MyTestCase(unittest.TestCase):
 
     def test10_user_handle_receives_when_download(self):
         self.socket_mock.send(Result(False, self.last_chunk))
-        closed = FTProtocol.user_handle(
+        closed = FTProtocol.client_handle(
             self.socket_mock, "tests/data/", "hi.txt", True)
 
         self.assertFalse(closed)

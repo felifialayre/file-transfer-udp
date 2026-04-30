@@ -17,5 +17,3 @@ class TestFirstPacket(unittest.TestCase):
         packet_from_bytes = ResponsePacket.from_bytes(packet_bytes)
 
         self.assertEqual(packet, packet_from_bytes)
-
-

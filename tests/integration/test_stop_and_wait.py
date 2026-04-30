@@ -59,10 +59,10 @@ def test_stop_and_wait():
 
     receiver_thread = threading.Thread(
         target=receiver, args=(
-            saw_socket1, results))
+            saw_socket1, results), daemon=True)
     sender_thread = threading.Thread(
         target=sender, args=(
-            saw_socket2, results))
+            saw_socket2, results), daemon=True)
 
     receiver_thread.start()
     sender_thread.start()

@@ -24,8 +24,8 @@ class FTProtocol:
             return FTProtocol.recv_file(socket, path, logger)
 
     @classmethod
-    def user_handle(cls, socket, file_path, file_name,
-                    is_download, logger=NullLogger()):
+    def client_handle(cls, socket, file_path, file_name,
+                      is_download, logger=NullLogger()):
         packet = InfoPacket(is_download, file_name)
         logger.log("Sending InfoPacket")
         socket.send(packet.to_bytes())

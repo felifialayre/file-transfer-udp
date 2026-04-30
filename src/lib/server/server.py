@@ -65,8 +65,8 @@ class Server:
         self._socket.sendto(response_packet,
                             address)
         logger = Logger(
-            self._logger.output, log_id=f"{
-                self._logger.log_id} {port}")
+            self._logger.output, f"{
+                self._logger.log_id} {port}", self._logger.debug)
         socket_logger = Logger(logger.output, log_id=f"{logger.log_id} SOCKET")
         wrapped_socket = packet.protocol.wrap_socket(
             socket, socket_logger)
@@ -82,7 +82,9 @@ class Server:
         ).start()
 
     def _handle_request(self, socket, address, logger=NullLogger()):
-        ftp_logger = Logger(logger.output, log_id=f"{logger.log_id} FTP")
+        ftp_logger = Logger(
+            logger.output, f"{
+                logger.log_id} FTP", logger.debug)
 
         while True:
             logger.log("Waiting for new request")

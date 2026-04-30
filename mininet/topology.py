@@ -35,6 +35,7 @@ def run(client_script, file):
     net.stop()
     return request_time
 
+
 if __name__ == '__main__':
     time = run(sys.argv[1], sys.argv[2])
     print(f'Time to complete request {time} sec')

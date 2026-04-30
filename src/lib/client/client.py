@@ -58,8 +58,8 @@ class Client:
     def _config_connection(self, packet, protocol):
         self._socket.connect((self._srv_address[0], packet.port))
         logger = Logger(
-            self._logger.output, log_id=f"{
-                self._logger.log_id} SOCKET")
+            self._logger.output, f"{
+                self._logger.log_id} SOCKET", self._logger.debug)
         self._wrapped_socket = protocol.wrap_socket(
             self._socket, logger)
 
@@ -77,10 +77,10 @@ class Client:
         self._handshake(protocol)
 
         logger = Logger(
-            self._logger.output, log_id=f"{
-                self._logger.log_id} FTP")
+            self._logger.output, f"{
+                self._logger.log_id} FTP", self._logger.debug)
 
-        if FTProtocol.user_handle(
+        if FTProtocol.client_handle(
                 self._wrapped_socket,
                 file_path,
                 file_name,

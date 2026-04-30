@@ -18,5 +18,3 @@ class TestFirstPacket(unittest.TestCase):
         packet_from_bytes = HIPacket.from_bytes(packet_bytes)
 
         self.assertEqual(packet, packet_from_bytes)
-
-

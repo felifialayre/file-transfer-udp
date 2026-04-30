@@ -10,8 +10,10 @@ BETA = 0.25
 INIT_TIMEOUT_INTERVAL = 0.5
 MIN_TIMEOUT = 0.005
 
+
 class SAWSocket:
-    def __init__(self, socket, close_acks=DEFAULT_CLOSE_ACKS, logger=NullLogger()):
+    def __init__(self, socket, close_acks=DEFAULT_CLOSE_ACKS,
+                 logger=NullLogger()):
         self._socket = socket
         self._close_acks = close_acks
         self._recv_seq_number = 0
@@ -122,11 +124,14 @@ class SAWSocket:
         self._logger.log("Timeout reached")
 
     def _re_estimate_timeout_interval(self, sample_rtt):
-        self._dev_rtt = (1 - BETA) * self._dev_rtt + BETA * abs(sample_rtt - self._estimated_rtt)
+        self._dev_rtt = (1 - BETA) * self._dev_rtt + BETA * \
+            abs(sample_rtt - self._estimated_rtt)
 
         if self._estimated_rtt == 0:
             self._estimated_rtt = sample_rtt
         else:
-            self._estimated_rtt = (1 - ALPHA) * self._estimated_rtt + ALPHA * sample_rtt
+            self._estimated_rtt = (
+                1 - ALPHA) * self._estimated_rtt + ALPHA * sample_rtt
 
-        self._timeout_interval = max(self._estimated_rtt + 4 * self._dev_rtt, MIN_TIMEOUT)
+        self._timeout_interval = max(
+            self._estimated_rtt + 4 * self._dev_rtt, MIN_TIMEOUT)
