@@ -5,6 +5,8 @@ from lib.communication.protocol import Protocol
 from lib.logging.logger import Logger
 from socket import socket as skt, AF_INET, SOCK_DGRAM
 
+from lib.logging.mode import Mode
+
 
 class ClientParser:
     def __init__(self, command):
@@ -89,7 +91,15 @@ class ClientParser:
 
         socket = skt(AF_INET, SOCK_DGRAM)
         file = open("logs/client.log", "w")
-        logger = Logger(file, log_id="CLIENT", debug=True)
+
+        if args.verbose:
+            mode = Mode.TRACE
+        elif args.quiet:
+            mode = Mode.CRITICAL
+        else:
+            mode = Mode.INFO
+
+        logger = Logger(file, log_id="CLIENT", debug=False, mode=mode)
         client = Client(sv_address, socket, logger)
 
         if command == "upload":

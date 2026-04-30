@@ -14,7 +14,7 @@ class FTProtocol:
             return True
 
         packet = InfoPacket.from_bytes(result.data)
-        logger.log("Received InfoPacket")
+        logger.log_info("Received InfoPacket")
 
         path = storage_path + packet.file_name
 
@@ -27,7 +27,7 @@ class FTProtocol:
     def client_handle(cls, socket, file_path, file_name,
                       is_download, logger=NullLogger()):
         packet = InfoPacket(is_download, file_name)
-        logger.log("Sending InfoPacket")
+        logger.log_info("Sending InfoPacket")
         socket.send(packet.to_bytes())
 
         path = file_path + file_name
@@ -39,12 +39,12 @@ class FTProtocol:
 
     @classmethod
     def recv_file(cls, socket, path, logger=NullLogger()):
-        logger.log(f"Receiving file: {path}")
+        logger.log_critical(f"Receiving file: {path}")
 
         try:
             file = open(path, "wb")
         except (FileNotFoundError, IOError):
-            logger.log(f"Invalid path: {path}")
+            logger.log_critical(f"Invalid path: {path}")
             socket.close()
             return True
 
@@ -56,22 +56,23 @@ class FTProtocol:
                 return True
 
             packet = ChunkPacket.from_bytes(result.data)
-            logger.log(f"Received file chunk of size: {len(packet.payload)}")
+            logger.log_trace(
+                f"Received file chunk of size: {len(packet.payload)}")
             file.write(packet.payload)
 
             if not packet.more_chunks:
-                logger.log(f"Finished receiving file: {path}")
+                logger.log_critical(f"Finished receiving file: {path}")
                 file.close()
                 return False
 
     @classmethod
     def send_file(cls, socket, path, logger=NullLogger()):
-        logger.log(f"Sending file: {path}")
+        logger.log_critical(f"Sending file: {path}")
 
         try:
             file = open(path, "rb")
         except (FileNotFoundError, IOError):
-            logger.log(f"File {path} not found")
+            logger.log_critical(f"File {path} not found")
             socket.close()
             return True
 
@@ -81,7 +82,7 @@ class FTProtocol:
             next_payload = file.read(CHUNK_SIZE)
             packet = ChunkPacket(len(next_payload) > 0, payload)
 
-            logger.log(f"Sending file chunk of size: {len(payload)}")
+            logger.log_trace(f"Sending file chunk of size: {len(payload)}")
             result = socket.send(packet.to_bytes())
 
             if result.is_fin():
@@ -90,5 +91,5 @@ class FTProtocol:
             payload = next_payload
 
         file.close()
-        logger.log(f"Finished sending file: {path}")
+        logger.log_critical(f"Finished sending file: {path}")
         return False

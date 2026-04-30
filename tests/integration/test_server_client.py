@@ -58,10 +58,11 @@ def test_request():
 
     assert sent_data == recv_data
 
+
 def test_multiple_clients():
     server_socket = skt(AF_INET, SOCK_DGRAM)
 
-    server_address = ("127.0.0.1", 35001)
+    server_address = ("127.0.0.1", 35002)
     server = Server(server_address, "tests/data/", server_socket)
 
     server_thread = threading.Thread(
@@ -78,7 +79,6 @@ def test_multiple_clients():
             target=client.download, args=("tests/data/server_client/", file, Protocol.SAW), daemon=True)
 
         clients_threads.append(client_thread)
-
 
     server_thread.start()
 

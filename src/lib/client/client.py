@@ -15,7 +15,7 @@ class Client:
         self._socket = socket
         self._socket.bind(("0.0.0.0", 0))
 
-        logger.log(f"Bound to {self._socket.getsockname()}")
+        logger.log_critical(f"Bound to {self._socket.getsockname()}")
 
         self._wrapped_socket = None
         self._logger = logger
@@ -24,33 +24,33 @@ class Client:
         packet = HIPacket(protocol)
 
         while True:
-            self._logger.log("Sending hi packet")
+            self._logger.log_critical("Sending hi packet")
             self._socket.sendto(packet.to_bytes(), self._srv_address)
 
             while True:
-                self._logger.log("Waiting for server response")
+                self._logger.log_critical("Waiting for server response")
                 self._socket.settimeout(TIMEOUT)
 
                 try:
                     packet, address = self._socket.recvfrom(PACKET_SIZE)
 
                     if address != self._srv_address:
-                        self._logger.log(
+                        self._logger.log_critical(
                             f"Message from unknown source: {address[0]}:{address[1]}")
                         continue
 
                     try:
                         packet = ResponsePacket.from_bytes(packet)
                     except (ValueError, IndexError, TypeError):
-                        self._logger.log("Invalid handshake packet")
+                        self._logger.log_critical("Invalid handshake packet")
                         continue
 
-                    self._logger.log("Received response")
+                    self._logger.log_critical("Received response")
                     self._config_connection(packet, protocol)
 
                     return
                 except timeout_error:
-                    self._logger.log("Timed out")
+                    self._logger.log_critical("Timed out")
                     break
                 finally:
                     self._socket.settimeout(None)
@@ -59,11 +59,11 @@ class Client:
         self._socket.connect((self._srv_address[0], packet.port))
         logger = Logger(
             self._logger.output, f"{
-                self._logger.log_id} SOCKET", self._logger.debug)
+                self._logger.log_id} SOCKET", self._logger.debug, self._logger.mode)
         self._wrapped_socket = protocol.wrap_socket(
             self._socket, logger)
 
-        self._logger.log("Connected to server")
+        self._logger.log_critical("Connected to server")
         return
 
     def upload(self, file_path, file_name, protocol):
@@ -78,7 +78,7 @@ class Client:
 
         logger = Logger(
             self._logger.output, f"{
-                self._logger.log_id} FTP", self._logger.debug)
+                self._logger.log_id} FTP", self._logger.debug, self._logger.mode)
 
         if FTProtocol.client_handle(
                 self._wrapped_socket,

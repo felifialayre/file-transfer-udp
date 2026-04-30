@@ -14,3 +14,6 @@ class Buffer:
 
     def was_flushed(self):
         return self._flushed
+
+    def is_empty(self):
+        return len(self._buffer) == 0
