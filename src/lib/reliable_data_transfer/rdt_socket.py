@@ -1,7 +1,7 @@
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
-from lib.rdt.communication.hi_packet import HIPacket
-from lib.rdt.communication.response_packet import PACKET_SIZE, ResponsePacket
+from lib.reliable_data_transfer.handshake.hi_packet import HIPacket
+from lib.reliable_data_transfer.handshake.response_packet import PACKET_SIZE, ResponsePacket
 from socket import timeout as timeout_error
 
 

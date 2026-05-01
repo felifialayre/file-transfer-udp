@@ -1,5 +1,5 @@
-from lib.ft_protocol.packets.chunk_packet import ChunkPacket, HEADER_SIZE
-from lib.ft_protocol.packets.info_packet import InfoPacket, MAX_SIZE
+from lib.file_transfer_protocol.packets.chunk_packet import ChunkPacket, HEADER_SIZE
+from lib.file_transfer_protocol.packets.info_packet import InfoPacket, MAX_SIZE
 from lib.logging.null_logger import NullLogger
 
 CHUNK_SIZE = 1500

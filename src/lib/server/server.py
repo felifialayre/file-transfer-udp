@@ -1,8 +1,8 @@
-from lib.ft_protocol.ft_protocol import FTProtocol
+from lib.file_transfer_protocol.ft_protocol import FTProtocol
 import threading
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
-from lib.rdt.rdt_listener import RDTListener
+from lib.reliable_data_transfer.rdt_listener import RDTListener
 
 
 class Server:

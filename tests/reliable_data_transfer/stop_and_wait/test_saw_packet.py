@@ -1,5 +1,5 @@
 import unittest
-from lib.rdt.stop_and_wait.saw_packet import SAWPacket
+from lib.reliable_data_transfer.stop_and_wait.saw_packet import SAWPacket
 
 
 class TestSawPacket(unittest.TestCase):

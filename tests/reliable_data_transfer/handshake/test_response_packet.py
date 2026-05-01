@@ -1,5 +1,5 @@
 import unittest
-from lib.rdt.communication.response_packet import ResponsePacket
+from lib.reliable_data_transfer.handshake.response_packet import ResponsePacket
 
 
 class TestFirstPacket(unittest.TestCase):

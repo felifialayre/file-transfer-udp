@@ -1,5 +1,5 @@
 import unittest
-from lib.rdt.stop_and_wait.result import Result
+from lib.reliable_data_transfer.stop_and_wait.result import Result
 
 
 class TestResult(unittest.TestCase):

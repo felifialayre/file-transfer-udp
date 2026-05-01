@@ -1,5 +1,5 @@
 import unittest
-from lib.ft_protocol.packets.chunk_packet import ChunkPacket
+from lib.file_transfer_protocol.packets.chunk_packet import ChunkPacket
 
 
 class TestChunkPacket(unittest.TestCase):

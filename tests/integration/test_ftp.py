@@ -1,7 +1,7 @@
 import threading
 from socket import socket as skt, AF_INET, SOCK_DGRAM
-from lib.ft_protocol.ft_protocol import FTProtocol
-from lib.rdt.stop_and_wait.saw_socket import SAWSocket
+from lib.file_transfer_protocol.ft_protocol import FTProtocol
+from lib.reliable_data_transfer.stop_and_wait.saw_socket import SAWSocket
 
 
 def create_sockets():

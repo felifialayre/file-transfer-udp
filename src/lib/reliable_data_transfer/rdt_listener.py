@@ -1,8 +1,8 @@
 from socket import socket as skt, AF_INET, SOCK_DGRAM
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
-from lib.rdt.communication.hi_packet import PACKET_SIZE, HIPacket
-from lib.rdt.communication.response_packet import ResponsePacket
+from lib.reliable_data_transfer.handshake.hi_packet import PACKET_SIZE, HIPacket
+from lib.reliable_data_transfer.handshake.response_packet import ResponsePacket
 
 
 class RDTListener:

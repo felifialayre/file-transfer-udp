@@ -1,7 +1,7 @@
 import unittest
 
-from lib.rdt.communication.protocol import Protocol
-from lib.rdt.stop_and_wait.saw_socket import SAWSocket
+from lib.reliable_data_transfer.protocol import Protocol
+from lib.reliable_data_transfer.stop_and_wait.saw_socket import SAWSocket
 from tests.mocks.socket_mock import SocketMock
 
 

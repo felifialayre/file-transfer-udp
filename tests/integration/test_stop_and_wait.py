@@ -1,7 +1,7 @@
 import threading
 from socket import AF_INET, SOCK_DGRAM, socket as skt
 
-from lib.rdt.stop_and_wait.saw_socket import SAWSocket
+from lib.reliable_data_transfer.stop_and_wait.saw_socket import SAWSocket
 
 
 CHUNK_SIZE = 1500

@@ -1,5 +1,5 @@
 import unittest
-from lib.ft_protocol.packets.info_packet import InfoPacket, MAX_LEN
+from lib.file_transfer_protocol.packets.info_packet import InfoPacket, MAX_LEN
 
 
 class TestInfoPacket(unittest.TestCase):
