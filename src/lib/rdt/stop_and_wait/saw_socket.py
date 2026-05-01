@@ -68,6 +68,7 @@ class SAWSocket:
 
     def _send_until_ack(self, packet):
         retransmitted = False
+
         while True:
             self._logger.log_trace("Sending packet")
             self._socket.send(packet.to_bytes())

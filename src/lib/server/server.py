@@ -9,7 +9,6 @@ class Server:
     def __init__(self, address, storage_dir_path, socket, logger=NullLogger()):
         self._address = address
         self._storage_dir_path = storage_dir_path
-        socket.bind(address)
         self._listener = RDTListener(socket, address, logger=logger)
         self._logger = logger
 

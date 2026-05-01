@@ -1,2 +1,2 @@
 export PYTHONPATH=$PYTHONPATH:$(pwd)/src
-pytest --ignore mininet/
+./.venv/bin/python -m pytest --ignore mininet/

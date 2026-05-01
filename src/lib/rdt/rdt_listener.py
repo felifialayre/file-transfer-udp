@@ -30,9 +30,12 @@ class RDTListener:
             if port is not None:
                 self._logger.log_critical(
                     f"Forwarding handshake response to {address}")
-                self._listen_socket.sendto(ResponsePacket(port).to_bytes(), address)
+                self._listen_socket.sendto(
+                    ResponsePacket(port).to_bytes(), address)
             else:
-                return self._handle_new_connection(packet, address), address
+                wrapped_socket, logger = self._handle_new_connection(
+                    packet, address)
+                return wrapped_socket, logger, address
 
     def _handle_new_connection(self, hi_packet, address):
         socket = skt(AF_INET, SOCK_DGRAM)
@@ -55,13 +58,14 @@ class RDTListener:
                                    address)
         logger = Logger(
             self._logger.output, f"{
-            self._logger.log_id} {port}", self._logger.debug, self._logger.mode)
+                self._logger.log_id} {port}", self._logger.debug, self._logger.mode)
         socket_logger = Logger(
             logger.output,
             log_id=f"{
-            logger.log_id} SOCKET",
+                logger.log_id} SOCKET",
             debug=self._logger.debug,
             mode=self._logger.mode)
+
         wrapped_socket = hi_packet.protocol.wrap_socket(
             socket, socket_logger)
 

@@ -40,7 +40,7 @@ class RDTSocket:
                         continue
 
                     self._logger.log_critical("Received response")
-                    self._config_connection(srv_address, packet, protocol)
+                    self._config_connection(srv_address, protocol, packet)
 
                     return
                 except timeout_error:
@@ -60,15 +60,15 @@ class RDTSocket:
         self._logger.log_critical("Connected to server")
         return
 
-    def send(self):
+    def send(self, data):
         if self._wrapped_socket is None:
             raise Exception("Socket not connected")
-        return self._wrapped_socket.send()
+        return self._wrapped_socket.send(data)
 
-    def recv(self):
+    def recv(self, bufsize):
         if self._wrapped_socket is None:
             raise Exception("Socket not connected")
-        return self._wrapped_socket.recv()
+        return self._wrapped_socket.recv(bufsize)
 
     def close(self):
         if self._wrapped_socket is None:
