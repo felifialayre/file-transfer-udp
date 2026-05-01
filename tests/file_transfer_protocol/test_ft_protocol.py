@@ -3,7 +3,7 @@ import unittest
 from lib.file_transfer_protocol.ft_protocol import FTProtocol, CHUNK_SIZE
 from lib.file_transfer_protocol.packets.chunk_packet import ChunkPacket
 from lib.file_transfer_protocol.packets.info_packet import InfoPacket
-from lib.reliable_data_transfer.stop_and_wait.result import Result
+from lib.reliable_data_transfer.result import Result
 from tests.mocks.socket_mock import SocketMock
 
 

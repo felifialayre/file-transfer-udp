@@ -1,7 +1,7 @@
 from time import sleep, perf_counter
 from lib.logging.null_logger import NullLogger
 from lib.reliable_data_transfer.stop_and_wait.saw_packet import SAWPacket, HEADER_SIZE
-from lib.reliable_data_transfer.stop_and_wait.result import Result
+from lib.reliable_data_transfer.result import Result
 from socket import timeout as timeout_error
 
 DEFAULT_CLOSE_ACKS = 5
