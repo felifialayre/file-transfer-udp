@@ -1,7 +1,7 @@
 from enum import Enum
 
 from lib.logging.null_logger import NullLogger
-from lib.stop_and_wait.saw_socket import SAWSocket
+from lib.rdt.stop_and_wait.saw_socket import SAWSocket
 
 
 class Protocol(Enum):

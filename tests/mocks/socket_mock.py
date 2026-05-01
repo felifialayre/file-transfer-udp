@@ -1,4 +1,4 @@
-from lib.stop_and_wait.result import Result
+from lib.rdt.stop_and_wait.result import Result
 
 
 class SocketMock:

@@ -1,12 +1,12 @@
 import unittest
 
-from lib.communication.hi_packet import HIPacket
-from lib.communication.response_packet import ResponsePacket
-from lib.communication.protocol import Protocol
+from lib.rdt.communication.hi_packet import HIPacket
+from lib.rdt.communication.response_packet import ResponsePacket
+from lib.rdt.communication.protocol import Protocol
 from lib.logging.null_logger import NullLogger
 from lib.server.server import Server
-from lib.stop_and_wait.result import Result
-from lib.stop_and_wait.saw_socket import SAWSocket
+from lib.rdt.stop_and_wait.result import Result
+from lib.rdt.stop_and_wait.saw_socket import SAWSocket
 from tests.mocks.socket_mock import SocketMock
 
 

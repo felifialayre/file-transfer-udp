@@ -3,7 +3,7 @@ import unittest
 from lib.ft_protocol.ft_protocol import FTProtocol, CHUNK_SIZE
 from lib.ft_protocol.packets.chunk_packet import ChunkPacket
 from lib.ft_protocol.packets.info_packet import InfoPacket
-from lib.stop_and_wait.result import Result
+from lib.rdt.stop_and_wait.result import Result
 from tests.mocks.socket_mock import SocketMock
 
 

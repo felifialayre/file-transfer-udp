@@ -1,7 +1,7 @@
 from time import sleep, perf_counter
 from lib.logging.null_logger import NullLogger
-from lib.stop_and_wait.saw_packet import SAWPacket, HEADER_SIZE
-from lib.stop_and_wait.result import Result
+from lib.rdt.stop_and_wait.saw_packet import SAWPacket, HEADER_SIZE
+from lib.rdt.stop_and_wait.result import Result
 from socket import timeout as timeout_error
 
 DEFAULT_CLOSE_ACKS = 5
@@ -52,14 +52,19 @@ class SAWSocket:
                 self._logger.log_trace("Incorrect sequence number")
                 self._acknowledge()
 
+    def send(self, data):
+        packet = SAWPacket.data_packet(data, self._send_seq_number)
+        return self._send_until_ack(packet)
+
+    def close(self):
+        self._send_until_ack(SAWPacket.fin_packet())
+        self._logger.log_info("Closing socket")
+        self._socket.close()
+
     def _acknowledge(self):
         ack_packet = SAWPacket.ack_packet()
         self._logger.log_trace("Sending ACK packet")
         self._socket.send(ack_packet.to_bytes())
-
-    def send(self, data):
-        packet = SAWPacket.data_packet(data, self._send_seq_number)
-        return self._send_until_ack(packet)
 
     def _send_until_ack(self, packet):
         retransmitted = False
@@ -102,11 +107,6 @@ class SAWSocket:
 
             self._send_seq_number = 1 - self._send_seq_number
             return Result(False)
-
-    def close(self):
-        self._send_until_ack(SAWPacket.fin_packet())
-        self._logger.log_info("Closing socket")
-        self._socket.close()
 
     def _answer_close(self):
         for _ in range(self._close_acks):

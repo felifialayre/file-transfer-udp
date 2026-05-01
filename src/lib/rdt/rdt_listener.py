@@ -1,0 +1,68 @@
+from socket import socket as skt, AF_INET, SOCK_DGRAM
+from lib.logging.logger import Logger
+from lib.logging.null_logger import NullLogger
+from lib.rdt.communication.hi_packet import PACKET_SIZE, HIPacket
+from lib.rdt.communication.response_packet import ResponsePacket
+
+
+class RDTListener:
+    def __init__(self, socket, bind_address, logger=NullLogger()):
+        self._client_ports = {}
+
+        self._listen_socket = socket
+        self._address = bind_address
+        self._listen_socket.bind(bind_address)
+
+        self._logger = logger
+
+    def accept(self):
+        while True:
+            data, address = self._listen_socket.recvfrom(PACKET_SIZE)
+
+            try:
+                packet = HIPacket.from_bytes(data)
+            except (ValueError, IndexError, TypeError):
+                self._logger.log_critical("Invalid hi packet")
+                continue
+
+            port = self._client_ports.get(address)
+
+            if port is not None:
+                self._logger.log_critical(
+                    f"Forwarding handshake response to {address}")
+                self._listen_socket.sendto(ResponsePacket(port).to_bytes(), address)
+            else:
+                return self._handle_new_connection(packet, address), address
+
+    def _handle_new_connection(self, hi_packet, address):
+        socket = skt(AF_INET, SOCK_DGRAM)
+        socket.bind((self._address[0], 0))
+        socket.connect(address)
+        return self._handshake(hi_packet, address, socket)
+
+    def _handshake(self, hi_packet, address, socket):
+        self._logger.log_info(f"New connection from {address}")
+        _, port = socket.getsockname()
+
+        self._logger.log_critical(f"Connected to {address[0]}:{address[1]}")
+
+        response_packet = ResponsePacket(port).to_bytes()
+
+        self._client_ports[address] = port
+
+        self._logger.log_critical("Sending response packet")
+        self._listen_socket.sendto(response_packet,
+                                   address)
+        logger = Logger(
+            self._logger.output, f"{
+            self._logger.log_id} {port}", self._logger.debug, self._logger.mode)
+        socket_logger = Logger(
+            logger.output,
+            log_id=f"{
+            logger.log_id} SOCKET",
+            debug=self._logger.debug,
+            mode=self._logger.mode)
+        wrapped_socket = hi_packet.protocol.wrap_socket(
+            socket, socket_logger)
+
+        return wrapped_socket, logger

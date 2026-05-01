@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from lib.communication.protocol import Protocol
+from lib.rdt.communication.protocol import Protocol
 
 
 PACKET_SIZE = 1

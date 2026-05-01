@@ -1,6 +1,6 @@
 import unittest
-from lib.communication.hi_packet import HIPacket
-from lib.communication.protocol import Protocol
+from lib.rdt.communication.hi_packet import HIPacket
+from lib.rdt.communication.protocol import Protocol
 
 
 class TestFirstPacket(unittest.TestCase):

@@ -2,7 +2,7 @@ import threading
 from socket import socket as skt, AF_INET, SOCK_DGRAM
 
 from lib.client.client import Client
-from lib.communication.protocol import Protocol
+from lib.rdt.communication.protocol import Protocol
 from lib.server.server import Server
 
 
