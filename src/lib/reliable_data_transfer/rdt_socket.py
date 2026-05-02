@@ -65,10 +65,10 @@ class RDTSocket:
             raise Exception("Socket not connected")
         return self._wrapped_socket.send(data)
 
-    def recv(self, bufsize):
+    def recv(self):
         if self._wrapped_socket is None:
             raise Exception("Socket not connected")
-        return self._wrapped_socket.recv(bufsize)
+        return self._wrapped_socket.recv()
 
     def close(self):
         if self._wrapped_socket is None:

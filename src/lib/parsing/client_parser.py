@@ -1,7 +1,7 @@
 import argparse
 
 from lib.client.client import Client
-from lib.rdt.protocol import Protocol
+from lib.reliable_data_transfer.protocol import Protocol
 from lib.logging.logger import Logger
 from socket import socket as skt, AF_INET, SOCK_DGRAM
 

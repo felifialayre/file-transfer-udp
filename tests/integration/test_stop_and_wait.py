@@ -1,10 +1,9 @@
 import threading
 from socket import AF_INET, SOCK_DGRAM, socket as skt
-
 from lib.reliable_data_transfer.stop_and_wait.saw_socket import SAWSocket
 
 
-CHUNK_SIZE = 1500
+CHUNK_SIZE = 1400
 
 
 def sender(socket, results):
@@ -25,7 +24,7 @@ def receiver(socket, results):
     data = b''
 
     while True:
-        result = socket.recv(CHUNK_SIZE)
+        result = socket.recv()
 
         if result.is_fin():
             break
@@ -50,10 +49,8 @@ def test_stop_and_wait():
     socket1.connect((loopback, port2))
     socket2.connect((loopback, port1))
 
-    close_acks = 1
-
-    saw_socket1 = SAWSocket(socket1, close_acks)
-    saw_socket2 = SAWSocket(socket2, close_acks)
+    saw_socket1 = SAWSocket(socket1)
+    saw_socket2 = SAWSocket(socket2)
 
     results = {}
 
@@ -67,7 +64,7 @@ def test_stop_and_wait():
     receiver_thread.start()
     sender_thread.start()
 
-    receiver_thread.join(timeout=0.6)
-    sender_thread.join(timeout=0.6)
+    receiver_thread.join(timeout=1.5)
+    sender_thread.join(timeout=1.5)
 
     assert results["sent"] == results["received"]

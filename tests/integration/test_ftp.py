@@ -38,6 +38,8 @@ def launch_threads(server_socket, client_socket,
     server_thread.join(timeout=0.6)
     client_thread.join(timeout=0.6)
 
+    server_socket.close()
+
 
 def test_download():
     client_socket, server_socket = create_sockets()

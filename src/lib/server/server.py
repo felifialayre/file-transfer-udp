@@ -1,5 +1,5 @@
 from lib.file_transfer_protocol.ft_protocol import FTProtocol
-import threading
+from threading import Thread
 from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
 from lib.reliable_data_transfer.rdt_listener import RDTListener
@@ -14,14 +14,14 @@ class Server:
 
     def start(self):
         while True:
-            socket, logger, address = self._listener.accept()
             self._logger.log_critical("Waiting for new connection")
+            socket, logger, address = self._listener.accept()
             self._launch_handle_request(socket, address, logger)
 
     def _launch_handle_request(self, socket, address, logger):
         self._logger.log_info(f"Launching handler for {address}")
 
-        threading.Thread(
+        Thread(
             target=self._handle_request,
             args=(socket, address, logger)
         ).start()

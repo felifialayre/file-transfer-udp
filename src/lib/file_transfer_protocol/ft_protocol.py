@@ -1,14 +1,14 @@
-from lib.file_transfer_protocol.packets.chunk_packet import ChunkPacket, HEADER_SIZE
-from lib.file_transfer_protocol.packets.info_packet import InfoPacket, MAX_SIZE
+from lib.file_transfer_protocol.packets.chunk_packet import ChunkPacket
+from lib.file_transfer_protocol.packets.info_packet import InfoPacket
 from lib.logging.null_logger import NullLogger
 
-CHUNK_SIZE = 1500
+CHUNK_SIZE = 1400
 
 
 class FTProtocol:
     @classmethod
     def server_handle(cls, socket, storage_path, logger=NullLogger()):
-        result = socket.recv(MAX_SIZE)
+        result = socket.recv()
 
         if result.is_fin():
             return True
@@ -49,7 +49,7 @@ class FTProtocol:
             return True
 
         while True:
-            result = socket.recv(CHUNK_SIZE + HEADER_SIZE)
+            result = socket.recv()
 
             if result.is_fin():
                 file.close()
