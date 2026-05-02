@@ -1,12 +1,12 @@
 from dataclasses import dataclass
 
 HEADER_SIZE = 2  # Byte 0: SeqNum, Byte 1: Flags
-
+SEQNUM_BOUND = 2^8
 
 @dataclass
 class GBNPacket:
     def __init__(self, sequence_number, data=b"", ack=False, fin=False):
-        self.sequence_number = sequence_number % 256
+        self.sequence_number = sequence_number % SEQNUM_BOUND
         self.data = data
         self.ack = ack
         self.fin = fin

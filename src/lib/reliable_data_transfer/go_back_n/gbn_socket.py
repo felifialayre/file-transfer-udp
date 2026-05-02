@@ -4,8 +4,7 @@ import time
 from src.lib.reliable_data_transfer.go_back_n.gbn_packet import GBNPacket, HEADER_SIZE
 from lib.reliable_data_transfer.result import Result
 from lib.logging.null_logger import NullLogger
-
-SEQNUM_BOUND = 256
+from gbn_packet import SEQNUM_BOUND
 
 class GBNSocket:
     def __init__(self, raw_socket, timeout=5, window_size=10, logger=NullLogger()):
@@ -50,12 +49,16 @@ class GBNSocket:
 
     def _process_ack(self, ack_number):
         with (self._window_cond):
+            #ESTA CONDICION ESTA MAL
             if min(self._base, self._next_seqnum) < ack_number < max(self._base, self._next_seqnum):
-                for i in range(self._base, ack_number + 1):
+                i = self._base
+                while i < (ack_number + 1) % SEQNUM_BOUND:
                     if i in self._buffer:
                         del self._buffer[i]
+                    i = (i + 1) % SEQNUM_BOUND
 
-                self._base = ack_number + 1
+                #ESTO LO DEJE A MEDIAS
+                self._base = (ack_number + 1) % SEQNUM_BOUND
 
                 if self._base == self._next_seqnum:
                     self._timer_start = None
@@ -86,11 +89,10 @@ class GBNSocket:
             self._buffer[self._next_seqnum] = p_bytes
             self._socket.send(p_bytes)
 
-            # Iniciar timer si es el primer paquete de la ventana
             if self._base == self._next_seqnum:
                 self._timer_start = time.time()
 
-            self._next_seqnum += 1
+            self._next_seqnum = (self._next_seqnum + 1) % SEQNUM_BOUND
             return Result(False)
 
     def _timer_check(self):
@@ -100,9 +102,11 @@ class GBNSocket:
             self._window_cond.wait_for(condition, self.timeout)
             self._logger.log_critical("Timeout reached")
 
-            for i in range(self._base, self._next_seqnum):
+            i = self._base
+            while i < self._next_seqnum:
                 if i in self._buffer:
                     self._socket.send(self._buffer[i])
+                i = (i + 1) % SEQNUM_BOUND
 
             self._logger.log_info(f"Forwarded {self._next_seqnum - self._base} packets")
             self._timer_start = time.time()
