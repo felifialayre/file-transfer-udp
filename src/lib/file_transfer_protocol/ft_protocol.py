@@ -1,3 +1,4 @@
+import os
 from lib.file_transfer_protocol.packets.chunk_packet import ChunkPacket
 from lib.file_transfer_protocol.packets.info_packet import InfoPacket
 from lib.logging.null_logger import NullLogger
@@ -41,10 +42,16 @@ class FTProtocol:
     def recv_file(cls, socket, path, logger=NullLogger()):
         logger.log_critical(f"Receiving file: {path}")
 
+        directorio = os.path.dirname(path)
+
+        if directorio:
+            os.makedirs(directorio, exist_ok=True)
+
         try:
             file = open(path, "wb")
         except (FileNotFoundError, IOError):
             logger.log_critical(f"Invalid path: {path}")
+            print("hola")
             socket.close()
             return True
 

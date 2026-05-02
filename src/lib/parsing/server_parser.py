@@ -55,7 +55,8 @@ class ServerParser:
     @classmethod
     def parse_server(cls):
         args = ServerParser()._parse()
-        file = open("logs/server.log", "w")
+        #file = open("logs/server.log", "w")
+        file = open("../server.log", "w")
 
         if args.verbose:
             mode = Mode.TRACE

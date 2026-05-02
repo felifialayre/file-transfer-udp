@@ -1,13 +1,12 @@
 import threading
 import queue
 import time
-from src.lib.reliable_data_transfer.go_back_n.gbn_packet import GBNPacket
+from lib.reliable_data_transfer.go_back_n.gbn_packet import GBNPacket, SEQNUM_BOUND
 from lib.reliable_data_transfer.result import Result
 from lib.logging.null_logger import NullLogger
-from gbn_packet import SEQNUM_BOUND
 
 class GBNSocket:
-    def __init__(self, raw_socket, timeout=5, window_size=10, logger=NullLogger()):
+    def __init__(self, raw_socket, timeout=0.1, window_size=10, logger=NullLogger()):
         self._socket = raw_socket
         self.timeout = timeout
         self.N = window_size
@@ -23,10 +22,10 @@ class GBNSocket:
         self._recv_queue = queue.Queue()
 
         self._running = True
-        self._listener = threading.Thread(target=self._listen, daemon=True)
+        self._listener = threading.Thread(target=self._listen)
         self._listener.start()
 
-        self._timer_worker = threading.Thread(target=self._timer_check, daemon=True)
+        self._timer_worker = threading.Thread(target=self._timer_check)
         self._timer_worker.start()
 
     def _listen(self):
@@ -71,7 +70,13 @@ class GBNSocket:
 
     def send(self, data):
         with self._window_cond:
-            self._window_cond.wait_for(lambda: self._next_seqnum <= (self._base + self.N) % SEQNUM_BOUND)
+
+            self._window_cond.wait_for(
+                lambda: not self._running or ((self._next_seqnum - self._base) % SEQNUM_BOUND) < self.N
+            )
+
+            if not self._running:
+                return Result(True)
 
             packet = GBNPacket.data_packet(self._next_seqnum, data)
             p_bytes = packet.to_bytes()
@@ -88,20 +93,35 @@ class GBNSocket:
         condition = lambda: (self._timer_start and (time.time() - self._timer_start > self.timeout))
 
         while self._running:
-            self._window_cond.wait_for(condition, self.timeout)
-            self._logger.log_critical("Timeout reached")
+            with self._window_cond:
+                self._window_cond.wait_for(condition, self.timeout)
+                if self._timer_start and (time.time() - self._timer_start > self.timeout):
+                    self._logger.log_critical("Timeout reached")
 
-            i = self._base
-            while i < self._next_seqnum:
-                if i in self._buffer:
-                    self._socket.send(self._buffer[i])
-                i = (i + 1) % SEQNUM_BOUND
+                    i = self._base
+                    while i != self._next_seqnum:
+                        if i in self._buffer:
+                            self._socket.send(self._buffer[i])
+                        i = (i + 1) % SEQNUM_BOUND
 
-            self._logger.log_info(f"Forwarded {self._next_seqnum - self._base} packets")
-            self._timer_start = time.time()
+                    self._logger.log_info(f"Forwarded {(self._next_seqnum - self._base) % SEQNUM_BOUND} packets")
+                    self._timer_start = time.time()
 
-    def recv(self, bufsize):
+    def _distance(self, start, end):
+        return (end - start) % SEQNUM_BOUND
+
+
+    def recv(self):
         return self._recv_queue.get()
+
+
+
+    def _ack_in_window(self, ack_number):
+        distance = (ack_number - self._base) % SEQNUM_BOUND
+        pending = (self._next_seqnum - self._base) % SEQNUM_BOUND
+
+        return 0 < distance <= pending
+
 
     def close(self):
         self._running = False
@@ -109,5 +129,39 @@ class GBNSocket:
         self._socket.send(fin)
         self._socket.close()
 
-    def _ack_in_window(self, ack_number):
-        return (self._base < ack_number <= self._next_seqnum) or (self._next_seqnum < self._base and (ack_number > self._base or ack_number <= self._next_seqnum))
+    """""
+    def close(self):
+        with self._window_cond:
+            # 1. Esperar a que todos los datos anteriores estén ACKeados
+            self._window_cond.wait_for(
+                lambda: self._base == self._next_seqnum
+            )
+
+            # 2. Mandar FIN como paquete confiable
+            fin_packet = GBNPacket.data_packet(self._next_seqnum, b"", fin=True)
+            fin_bytes = fin_packet.to_bytes()
+
+            self._buffer[self._next_seqnum] = fin_bytes
+            self._socket.send(fin_bytes)
+
+            # Como FIN es ahora el único paquete pendiente, arranco timer
+            self._timer_start = time.time()
+
+            # Guardo cuál debería ser la base cuando el FIN esté ACKeado
+            self._next_seqnum = (self._next_seqnum + 1) % SEQNUM_BOUND
+            expected_base = self._next_seqnum
+
+            # 3. Esperar ACK del FIN
+            self._window_cond.wait_for(
+                lambda: self._base == expected_base
+            )
+
+            # 4. Ahora sí cierro threads
+            self._running = False
+            self._window_cond.notify_all()
+
+        try:
+            self._socket.close()
+        except OSError:
+            pass
+    """""

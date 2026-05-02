@@ -1,0 +1,8 @@
+[CLIENT] Bound to ('0.0.0.0', 34906)
+[CLIENT] Sending hi packet
+[CLIENT] Waiting for server response
+[CLIENT] Received response
+[CLIENT] Connected to server
+[CLIENT FTP] Sending InfoPacket
+[CLIENT FTP] Sending file: data/5.3MB.jpg
+[CLIENT FTP] File data/5.3MB.jpg not found

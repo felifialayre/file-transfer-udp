@@ -25,12 +25,10 @@ def run(client_script, file):
     server = net.get('server')
 
     server.cmd(f'bash scripts/server.sh {server.IP()} 35000 &')
-    #server.cmd(f'python3 src/start-server.py -H {server.IP()} -p 35000 -s storage/')
 
     start = perf_counter()
 
     client.cmd(f'bash scripts/{client_script} {server.IP()} 35000 {file}')
-    #client.cmd(f'python3 src/upload.py -H {server.IP()} -p 35000 -s data/ -n 5MB.jpg -r gbn')
 
     request_time = perf_counter() - start
 
