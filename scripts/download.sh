@@ -9,4 +9,4 @@ case $4 in
         ;;
 esac
 
-python3 src/download.py -H "$1" -p "$2" -d downloads/ -n "$3" -r saw $RESULT
+python3 src/download.py -H "$1" -p "$2" -d downloads/ -n "$3" -r gbn $RESULT

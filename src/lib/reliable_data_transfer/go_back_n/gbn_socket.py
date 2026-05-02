@@ -1,7 +1,7 @@
 import threading
 import queue
 import time
-from src.lib.reliable_data_transfer.go_back_n.gbn_packet import GBNPacket, HEADER_SIZE
+from src.lib.reliable_data_transfer.go_back_n.gbn_packet import GBNPacket
 from lib.reliable_data_transfer.result import Result
 from lib.logging.null_logger import NullLogger
 from gbn_packet import SEQNUM_BOUND
@@ -19,11 +19,9 @@ class GBNSocket:
         self._window_cond = threading.Condition()
         self._timer_start = None
 
-        # --- Estado del Receptor (Receiver) ---
         self._expected_seqnum = 0
-        self._recv_queue = queue.Queue()  # Bandeja para FTProtocol.recv()
+        self._recv_queue = queue.Queue()
 
-        # --- Hilos de Control ---
         self._running = True
         self._listener = threading.Thread(target=self._listen, daemon=True)
         self._listener.start()
@@ -34,7 +32,6 @@ class GBNSocket:
     def _listen(self):
         while self._running:
             try:
-                # Recibimos el paquete crudo
                 packet_bytes = self._socket.recv(4096)
                 packet = GBNPacket.from_bytes(packet_bytes)
 
@@ -49,16 +46,11 @@ class GBNSocket:
 
     def _process_ack(self, ack_number):
         with (self._window_cond):
-            #ESTA CONDICION ESTA MAL
-            if min(self._base, self._next_seqnum) < ack_number < max(self._base, self._next_seqnum):
-                i = self._base
-                while i < (ack_number + 1) % SEQNUM_BOUND:
-                    if i in self._buffer:
-                        del self._buffer[i]
-                    i = (i + 1) % SEQNUM_BOUND
-
-                #ESTO LO DEJE A MEDIAS
-                self._base = (ack_number + 1) % SEQNUM_BOUND
+            if self._ack_in_window(ack_number):
+                while self._base != ack_number:
+                    if self._base in self._buffer:
+                        del self._buffer[self._base]
+                    self._base = (self._base + 1) % SEQNUM_BOUND
 
                 if self._base == self._next_seqnum:
                     self._timer_start = None
@@ -70,11 +62,8 @@ class GBNSocket:
     def _process_data(self, packet):
         if packet.sequence_number == self._expected_seqnum:
             self._recv_queue.put(Result(packet.fin, packet.data))
-            self._send_raw_ack(self._expected_seqnum)
             self._expected_seqnum = (self._expected_seqnum + 1) % SEQNUM_BOUND
-        else:
-            last_correct = (self._expected_seqnum - 1) % SEQNUM_BOUND
-            self._send_raw_ack(last_correct)
+        self._send_raw_ack(self._expected_seqnum)
 
     def _send_raw_ack(self, seq_num):
         ack = GBNPacket.ack_packet(seq_num).to_bytes()
@@ -119,3 +108,6 @@ class GBNSocket:
         fin = GBNPacket.data_packet(self._next_seqnum, b"", fin=True).to_bytes()
         self._socket.send(fin)
         self._socket.close()
+
+    def _ack_in_window(self, ack_number):
+        return (self._base < ack_number <= self._next_seqnum) or (self._next_seqnum < self._base and (ack_number > self._base or ack_number <= self._next_seqnum))
