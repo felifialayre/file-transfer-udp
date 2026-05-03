@@ -6,30 +6,6 @@ from lib.reliable_data_transfer.protocol import Protocol
 from lib.server.server import Server
 
 
-# def test_handshake():
-#     client_socket = skt(AF_INET, SOCK_DGRAM)
-#     server_socket = skt(AF_INET, SOCK_DGRAM)
-#
-#     server_address = ("127.0.0.1", 35000)
-#
-#     client = Client(server_address, client_socket)
-#     server = Server(server_address, "", server_socket)
-#
-#     server_thread = threading.Thread(
-#         target=server._handle_message, args=(), daemon=True)
-#     client_thread = threading.Thread(
-#         target=client._handshake, args=[Protocol.SAW], daemon=True)
-#
-#     server_thread.start()
-#     client_thread.start()
-#
-#     server_thread.join(timeout=0.6)
-#     client_thread.join(timeout=0.6)
-#
-#     assert server._client_ports.get(client_socket.getsockname()) is not None
-#     assert client._wrapped_socket is not None
-
-
 def test_request():
     client_socket = skt(AF_INET, SOCK_DGRAM)
     server_socket = skt(AF_INET, SOCK_DGRAM)
@@ -91,10 +67,10 @@ def test_multiple_clients():
     server_thread.join(timeout=0.6)
 
     for file in files:
-        with open(f"tests/data/server_client/{file}", "rb") as sent_file:
+        with open(f"tests/data/{file}", "rb") as sent_file:
             sent_data = sent_file.read()
 
-        with open(f"tests/data/{file}", "rb") as recv_file:
+        with open(f"tests/data/server_client/{file}", "rb") as recv_file:
             recv_data = recv_file.read()
 
         assert sent_data == recv_data
