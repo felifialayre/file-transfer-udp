@@ -1,4 +1,6 @@
 import sys
+from time import perf_counter, perf_counter_ns
+
 from lib.logging.mode import Mode
 
 
@@ -14,7 +16,7 @@ class Logger:
         self.mode = mode
 
     def _log(self, text):
-        self.output.write(f"[{self.log_id}] {text}\n")
+        self.output.write(f"[{perf_counter_ns()}][{self.log_id}] {text}\n")
 
         if self.debug:
             self.output.flush()
