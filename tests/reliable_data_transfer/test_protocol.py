@@ -22,8 +22,3 @@ class TestProtocol(unittest.TestCase):
         protocol = Protocol(protocol)
 
         self.assertEqual(self.gbn, protocol)
-
-    # def test2_wrap_socket(self):
-    #     socket = self.saw.wrap_socket(self.socket)
-    #
-    #     self.assertIsInstance(socket, SAWSocket)
