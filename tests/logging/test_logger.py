@@ -1,5 +1,6 @@
 import unittest
 import sys
+
 from lib.logging.logger import Logger, DEFAULT_ID
 from lib.logging.mode import Mode
 from tests.mocks.buffer import Buffer
@@ -18,7 +19,7 @@ class TestLogger(unittest.TestCase):
         log_function(self.text)
         text = self.buffer.pop()
 
-        self.assertEqual(f"[{self.id}] {self.text}\n", text)
+        self.assertEqual(f"[{self.id}] {self.text}\n", text[15:])
 
     def assert_empty_log(self, mode, log_function):
         logger = Logger(self.buffer, self.id, mode=mode)

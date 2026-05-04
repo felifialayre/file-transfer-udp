@@ -12,7 +12,7 @@ class Client:
 
         logger.log_critical(f"Bound to {socket.getsockname()}")
 
-        self.socket = RDTSocket(socket, logger)
+        self._socket = RDTSocket(socket, logger)
         self._logger = logger
 
     def upload(self, file_path, file_name, protocol):
@@ -23,18 +23,18 @@ class Client:
 
     def _handle_file_operation(
             self, is_download, file_path, file_name, protocol):
-        self.socket.connect(self._srv_address, protocol)
+        self._socket.connect(self._srv_address, protocol)
 
         logger = Logger(
             self._logger.output, f"{
                 self._logger.log_id} FTP", self._logger.debug, self._logger.mode)
 
         if FTProtocol.client_handle(
-                self.socket,
+                self._socket,
                 file_path,
                 file_name,
                 is_download,
                 logger):
             return
 
-        self.socket.close()
+        self._socket.close()
