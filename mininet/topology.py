@@ -24,11 +24,11 @@ def run(client_script, file):
     client = net.get('client')
     server = net.get('server')
 
-    server.cmd(f'bash scripts/server.sh {server.IP()} 35000 &')
+    server.cmd(f'bash scripts/server.sh {server.IP()} 35000 -v &')
 
     start = perf_counter()
 
-    client.cmd(f'bash scripts/{client_script} {server.IP()} 35000 {file}')
+    client.cmd(f'bash scripts/{client_script} {server.IP()} 35000 {file} -v')
 
     request_time = perf_counter() - start
 

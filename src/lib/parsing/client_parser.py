@@ -90,8 +90,7 @@ class ClientParser:
         }[args.protocol]
 
         socket = skt(AF_INET, SOCK_DGRAM)
-        #file = open("logs/client.log", "w")
-        file = open("client.log", "w")
+        file = open("logs/client.log", "w")
 
         if args.verbose:
             mode = Mode.TRACE

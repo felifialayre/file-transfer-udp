@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 HEADER_SIZE = 2  # Byte 0: SeqNum, Byte 1: Flags
-SEQNUM_BOUND = 2^8
+SEQNUM_BOUND = 2**8
 
 @dataclass
 class GBNPacket:

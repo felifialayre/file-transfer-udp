@@ -66,7 +66,6 @@ class FTProtocol:
             logger.log_trace(
                 f"Received file chunk of size: {len(packet.payload)}")
             file.write(packet.payload)
-
             if not packet.more_chunks:
                 logger.log_critical(f"Finished receiving file: {path}")
                 file.close()
