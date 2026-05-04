@@ -1,5 +1,5 @@
 import sys
-from time import perf_counter, perf_counter_ns
+from time import perf_counter
 
 from lib.logging.mode import Mode
 
@@ -14,9 +14,10 @@ class Logger:
         self.log_id = log_id
         self.debug = debug
         self.mode = mode
+        self._init_time = perf_counter()
 
     def _log(self, text):
-        self.output.write(f"[{perf_counter_ns()}][{self.log_id}] {text}\n")
+        self.output.write(f"[{perf_counter() - self._init_time}][{self.log_id}] {text}\n")
 
         if self.debug:
             self.output.flush()

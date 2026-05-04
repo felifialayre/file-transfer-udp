@@ -158,6 +158,8 @@ class SAWSocket:
                 self._logger.log_trace("Incorrect sequence number")
                 self._acknowledge()
 
+        self._logger.log_trace("Receive thread finished")
+
     def _acknowledge(self):
         ack_packet = SAWPacket.ack_packet()
         self._logger.log_trace("Sending ACK packet")
@@ -194,6 +196,8 @@ class SAWSocket:
                         self._socket.send(self._last_sent_packet.to_bytes())
                         self._last_sent_time = time
                         self._update_timeout_after_timeout()
+
+        self._logger.log_trace("Timeout thread finished")
 
     def _update_timeout_after_timeout(self):
         self._timeout *= 2
