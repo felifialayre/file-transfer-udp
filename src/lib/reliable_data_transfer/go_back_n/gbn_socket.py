@@ -1,16 +1,24 @@
 import threading
 import queue
 import time
+
 from lib.reliable_data_transfer.go_back_n.gbn_packet import GBNPacket, SEQNUM_BOUND
 from lib.reliable_data_transfer.result import Result
 from lib.logging.null_logger import NullLogger
 from socket import error as socket_error
 from time import sleep
 
+
+ALPHA = 0.125
+BETA = 0.25
+
+INIT_TIMEOUT = 0.1
+MIN_TIMEOUT = 0.005
+
+
 class GBNSocket:
-    def __init__(self, raw_socket, timeout=0.1, window_size=10, logger=NullLogger()):
+    def __init__(self, raw_socket, window_size=10, logger=NullLogger()):
         self._socket = raw_socket
-        self.timeout = timeout
         self.N = window_size
         self._logger = logger
 
@@ -23,12 +31,17 @@ class GBNSocket:
         self._expected_seqnum = 0
         self._recv_queue = queue.Queue()
 
-        self._running = True
-        self._listener = threading.Thread(target=self._listen)
-        self._listener.start()
+        self._timed_seqnums = {}
+        self._dev_rtt = 0
+        self._estimated_rtt = 0
+        self._timeout = INIT_TIMEOUT
 
-        self._timer_worker = threading.Thread(target=self._timer_check)
-        self._timer_worker.start()
+        self._timeouted = False
+
+        self._running = True
+
+        threading.Thread(target=self._listen).start()
+        threading.Thread(target=self._timer_check).start()
 
 
     def _listen(self):
@@ -56,7 +69,7 @@ class GBNSocket:
 
 
     def _process_ack(self, ack_number):
-        with (self._window_cond):
+        with self._window_cond:
             if self._ack_in_window(ack_number):
                 while self._base != ack_number:
                     if self._base in self._buffer:
@@ -67,10 +80,20 @@ class GBNSocket:
                     self._timer_start = None
                 else:
                     self._timer_start = time.perf_counter()
+
+                if self._timeouted:
+                    self._update_timeout()
+                    self._timeouted = False
+
+                start = self._timed_seqnums.get(ack_number)
+                if start is not None:
+                    self._update_timeout_after_ack(time.perf_counter() - start)
+                    self._timed_seqnums.clear()
+
             self._window_cond.notify_all()
 
     def _process_data(self, packet):
-        with (self._window_cond):
+        with self._window_cond:
             if packet.sequence_number == self._expected_seqnum:
                 self._recv_queue.put(Result(packet.fin, packet.data))
                 self._expected_seqnum = (self._expected_seqnum + 1) % SEQNUM_BOUND
@@ -99,9 +122,10 @@ class GBNSocket:
             except socket_error:
                 return Result(False)
 
-
             if self._base == self._next_seqnum:
                 self._timer_start = time.perf_counter()
+
+            self._timed_seqnums[self._next_seqnum] = time.perf_counter()
 
             self._next_seqnum = (self._next_seqnum + 1) % SEQNUM_BOUND
             return Result(False)
@@ -109,7 +133,7 @@ class GBNSocket:
     def _timer_check(self):
         while self._running:
             with self._window_cond:
-                self._window_cond.wait_for(lambda: not self._running or (self._timer_start and (time.perf_counter() - self._timer_start > self.timeout)), self.timeout)
+                self._window_cond.wait_for(lambda: not self._running or (self._timer_start and (time.perf_counter() - self._timer_start > self._timeout)), self._timeout)
 
                 if not self._running:
                     break
@@ -124,7 +148,14 @@ class GBNSocket:
                     if i in self._buffer:
                         self._socket.send(self._buffer[i])
                     i = (i + 1) % SEQNUM_BOUND
+
+                self._timed_seqnums.clear()
+
                 self._logger.log_info(f"Forwarded {(self._next_seqnum - self._base) % SEQNUM_BOUND} packets")
+
+                self._update_timeout_after_timeout()
+                self._timeouted = True
+
                 self._timer_start = time.perf_counter()
 
 
@@ -169,13 +200,44 @@ class GBNSocket:
 
 
     def _answer_close(self):
-        sleep(self.timeout)
+        sleep(self._timeout)
 
         while True:
             try:
                 self._send_raw_ack(self._expected_seqnum)
             except socket_error:
                 break
-            sleep(self.timeout)
+            sleep(self._timeout)
 
         self._close_connection()
+
+    def _update_timeout_after_timeout(self):
+        self._timeout *= 2
+        self._logger.log_info(f"Timeout updated: {self._timeout}")
+
+    def _update_timeout_after_ack(self, sample_rtt):
+        self._update_dev_rtt(sample_rtt)
+
+        if self._estimated_rtt == 0:
+            self._estimated_rtt = sample_rtt
+        else:
+            self._update_estimated_rtt(sample_rtt)
+
+        self._update_timeout()
+
+    def _update_dev_rtt(self, sample_rtt):
+        self._dev_rtt = (1 - BETA) * self._dev_rtt + BETA * \
+            abs(sample_rtt - self._estimated_rtt)
+
+    def _update_estimated_rtt(self, sample_rtt):
+        self._estimated_rtt = (
+            1 - ALPHA) * self._estimated_rtt + ALPHA * sample_rtt
+
+    def _update_timeout(self):
+        self._timeout = max(
+            self._estimated_rtt +
+            4 *
+            self._dev_rtt,
+            MIN_TIMEOUT)
+
+        self._logger.log_info(f"Timeout updated: {self._timeout}")

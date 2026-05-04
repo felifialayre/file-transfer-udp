@@ -99,7 +99,7 @@ class ClientParser:
         else:
             mode = Mode.INFO
 
-        logger = Logger(file, log_id="CLIENT", debug=False, mode=mode)
+        logger = Logger(file, log_id="CLIENT", debug=True, mode=mode)
         client = Client(sv_address, socket, logger)
 
         if command == "upload":

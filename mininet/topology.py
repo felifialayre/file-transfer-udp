@@ -1,5 +1,5 @@
 import sys
-from time import perf_counter
+from time import perf_counter, sleep
 
 from mininet.link import TCLink
 from mininet.topo import Topo
@@ -31,6 +31,8 @@ def run(client_script, file):
     client.cmd(f'bash scripts/{client_script} {server.IP()} 35000 {file} -v')
 
     request_time = perf_counter() - start
+
+    sleep(0.1)
 
     net.stop()
     return request_time
