@@ -18,6 +18,9 @@ class Server:
             socket, logger, address = self._listener.accept()
             self._launch_handle_request(socket, address, logger)
 
+    def close(self):
+        self._listener.close()
+
     def _launch_handle_request(self, socket, address, logger):
         self._logger.log_info(f"Launching handler for {address}")
 

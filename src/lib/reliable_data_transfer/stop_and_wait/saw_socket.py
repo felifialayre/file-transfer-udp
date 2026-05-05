@@ -125,7 +125,10 @@ class SAWSocket:
 
     def _recv(self):
         while not self._closed:
-            packet_bytes = self._socket.recv(MTU + HEADER_SIZE)
+            try:
+                packet_bytes = self._socket.recv(MTU + HEADER_SIZE)
+            except TimeoutError:
+                return
 
             if self._closed:
                 break
@@ -166,9 +169,6 @@ class SAWSocket:
         self._socket.send(ack_packet.to_bytes())
 
     def _handle_timeouts(self):
-        def timeout_condition(): return self._last_sent_packet_was_acked or perf_counter() - \
-            self._last_sent_time > self._timeout
-
         while not self._closed:
             with self._last_sent_packet_was_acked_condition:
                 self._last_sent_packet_was_acked_condition.wait_for(
@@ -177,7 +177,7 @@ class SAWSocket:
 
                 while not self._closed:
                     self._last_sent_packet_was_acked_condition.wait_for(
-                        timeout_condition, self._timeout)
+                        self._timeout_condition, self._timeout)
 
                     if self._closed:
                         break
@@ -198,6 +198,10 @@ class SAWSocket:
                         self._update_timeout_after_timeout()
 
         self._logger.log_trace("Timeout thread finished")
+
+    def _timeout_condition(self):
+        return self._last_sent_packet_was_acked or perf_counter() - \
+            self._last_sent_time > self._timeout
 
     def _update_timeout_after_timeout(self):
         self._timeout *= 2

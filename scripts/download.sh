@@ -1,1 +1,1 @@
-sudo python3 src/download.py -H "$1" -p 35000 -d downloads/ -n "$2" -r "$3" "$4"
+sudo python3 src/download.py -H "$1" -p 35000 -d downloads/ -n "$2" -r "$3" "${@:4}"

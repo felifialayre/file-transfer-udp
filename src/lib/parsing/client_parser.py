@@ -1,4 +1,5 @@
 import argparse
+import time
 
 from lib.client.client import Client
 from lib.reliable_data_transfer.protocol import Protocol
@@ -106,4 +107,6 @@ class ClientParser:
             client.upload(args.src, args.name, protocol)
         elif command == "download":
             client.download(args.dst, args.name, protocol)
+
+        time.sleep(0.5)
         file.close()

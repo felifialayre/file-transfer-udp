@@ -5,7 +5,7 @@ from topology import run
 
 @pytest.mark.timeout(120)
 def assert_time(file):
-    upload_time = run("download.sh", file)
+    upload_time = run("download.sh", file, "saw", "")
 
     assert (upload_time / 60) <= 2.0
 

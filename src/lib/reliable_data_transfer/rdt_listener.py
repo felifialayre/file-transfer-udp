@@ -37,6 +37,9 @@ class RDTListener:
                     packet, address)
                 return wrapped_socket, logger, address
 
+    def close(self):
+        self._listen_socket.close()
+
     def _handle_new_connection(self, hi_packet, address):
         socket = skt(AF_INET, SOCK_DGRAM)
         socket.bind((self._address[0], 0))

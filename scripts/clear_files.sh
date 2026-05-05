@@ -1,0 +1,1 @@
+sudo rm downloads/* storage/* tests/data/ftp/* tests/data/server_client/* logs/*

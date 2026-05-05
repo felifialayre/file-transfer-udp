@@ -1,1 +1,1 @@
-sudo python3 src/upload.py -H "$1" -p 35000 -s data/ -n "$2" -r "$3" "$4"
+sudo python3 src/upload.py -H "$1" -p 35000 -s data/ -n "$2" -r "$3" "${@:4}"

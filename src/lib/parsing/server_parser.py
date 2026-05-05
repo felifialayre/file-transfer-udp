@@ -74,4 +74,8 @@ class ServerParser:
             socket,
             logger,
         )
-        server.start()
+        try:
+            server.start()
+        except KeyboardInterrupt:
+            server.close()
+            file.close()

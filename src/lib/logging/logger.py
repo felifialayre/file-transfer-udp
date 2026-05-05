@@ -10,6 +10,9 @@ DEFAULT_ID = "..."
 class Logger:
     def __init__(self, output=sys.stdout, log_id=DEFAULT_ID,
                  debug=False, mode=Mode.INFO):
+        if len(log_id) > 30:
+            raise ValueError(f"Log ID too long")
+
         self.output = output
         self.log_id = log_id
         self.debug = debug
@@ -17,7 +20,10 @@ class Logger:
         self._init_time = perf_counter()
 
     def _log(self, text):
-        self.output.write(f"[{perf_counter() - self._init_time}][{self.log_id}] {text}\n")
+        display_id = f"{self.log_id:-^30}"[:30]
+
+        elapsed_time = perf_counter() - self._init_time
+        self.output.write(f"[{elapsed_time:.6f}] [{display_id}] {text}\n")
 
         if self.debug:
             self.output.flush()
