@@ -1,12 +1,1 @@
-RESULT=""
-
-case $4 in
-    0)
-        RESULT="-q"
-        ;;
-    1)
-        RESULT="-v"
-        ;;
-esac
-
-python3 src/download.py -H "$1" -p "$2" -d downloads/ -n "$3" -r gbn $RESULT
+sudo python3 src/download.py -H "$1" -p 35000 -d downloads/ -n "$2" -r "$3" "$4"

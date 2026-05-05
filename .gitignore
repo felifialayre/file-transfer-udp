@@ -5,3 +5,5 @@ venv/
 logs/
 storage/
 downloads/
+tests/data/server_client/
+tests/data/ftp/

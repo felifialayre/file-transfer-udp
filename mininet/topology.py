@@ -17,18 +17,18 @@ class LinearTopology(Topo):
         self.addLink(client_host, s1, loss=10)
 
 
-def run(client_script, file):
+def run(client_script, file, protocol, log_mode):
     net = Mininet(topo=LinearTopology(), link=TCLink, controller=OVSController)
     net.start()
 
     client = net.get('client')
     server = net.get('server')
 
-    server.cmd(f'bash scripts/server.sh {server.IP()} 35000 -v &')
+    server.cmd(f'bash scripts/server.sh {server.IP()} {log_mode} &')
 
     start = perf_counter()
 
-    client.cmd(f'bash scripts/{client_script} {server.IP()} 35000 {file} -v')
+    client.cmd(f'bash scripts/{client_script} {server.IP()} {file} {protocol} {log_mode}')
 
     request_time = perf_counter() - start
 
@@ -39,5 +39,5 @@ def run(client_script, file):
 
 
 if __name__ == '__main__':
-    time = run(sys.argv[1], sys.argv[2])
+    time = run(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
     print(f'Time to complete request {time} sec')

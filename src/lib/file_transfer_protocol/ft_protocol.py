@@ -42,11 +42,6 @@ class FTProtocol:
     def recv_file(cls, socket, path, logger=NullLogger()):
         logger.log_critical(f"Receiving file: {path}")
 
-        directorio = os.path.dirname(path)
-
-        if directorio:
-            os.makedirs(directorio, exist_ok=True)
-
         try:
             file = open(path, "wb")
         except (FileNotFoundError, IOError):
