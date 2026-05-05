@@ -41,7 +41,7 @@ def launch_threads(server_socket, client_socket,
     server_socket.close()
 
 
-def test_download():
+def test1_download():
     client_socket, server_socket = create_sockets()
 
     launch_threads(
@@ -60,7 +60,7 @@ def test_download():
     assert sent_data == recv_data
 
 
-def test_upload():
+def test2_upload():
     client_socket, server_socket = create_sockets()
 
     launch_threads(

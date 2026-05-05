@@ -2,7 +2,7 @@ import threading
 import queue
 import time
 
-from lib.reliable_data_transfer.go_back_n.gbn_packet import GBNPacket, SEQNUM_BOUND
+from lib.reliable_data_transfer.go_back_n.gbn_packet import GBNPacket, SEQ_NUM_BOUND
 from lib.reliable_data_transfer.result import Result
 from lib.logging.null_logger import NullLogger
 from socket import error as socket_error
@@ -57,7 +57,7 @@ class GBNSocket:
 
                     with self._window_cond:
                         if packet.sequence_number == self._expected_seqnum:
-                            self._expected_seqnum = (self._expected_seqnum + 1) % SEQNUM_BOUND
+                            self._expected_seqnum = (self._expected_seqnum + 1) % SEQ_NUM_BOUND
                             should_close = True
 
                     if should_close:
@@ -74,7 +74,7 @@ class GBNSocket:
                 while self._base != ack_number:
                     if self._base in self._buffer:
                         del self._buffer[self._base]
-                    self._base = (self._base + 1) % SEQNUM_BOUND
+                    self._base = (self._base + 1) % SEQ_NUM_BOUND
 
                 if self._base == self._next_seqnum:
                     self._timer_start = None
@@ -95,8 +95,8 @@ class GBNSocket:
     def _process_data(self, packet):
         with self._window_cond:
             if packet.sequence_number == self._expected_seqnum:
-                self._recv_queue.put(Result(packet.fin, packet.data))
-                self._expected_seqnum = (self._expected_seqnum + 1) % SEQNUM_BOUND
+                self._recv_queue.put(packet.data)
+                self._expected_seqnum = (self._expected_seqnum + 1) % SEQ_NUM_BOUND
 
             self._send_raw_ack(self._expected_seqnum)
 
@@ -107,7 +107,7 @@ class GBNSocket:
     def send(self, data):
         with self._window_cond:
             self._window_cond.wait_for(
-                lambda: not self._running or ((self._next_seqnum - self._base) % SEQNUM_BOUND) < self.N
+                lambda: not self._running or ((self._next_seqnum - self._base) % SEQ_NUM_BOUND) < self.N
             )
 
             if not self._running:
@@ -127,7 +127,7 @@ class GBNSocket:
 
             self._timed_seqnums[self._next_seqnum] = time.perf_counter()
 
-            self._next_seqnum = (self._next_seqnum + 1) % SEQNUM_BOUND
+            self._next_seqnum = (self._next_seqnum + 1) % SEQ_NUM_BOUND
             return Result(False)
 
     def _timer_check(self):
@@ -147,11 +147,11 @@ class GBNSocket:
                 while i != self._next_seqnum:
                     if i in self._buffer:
                         self._socket.send(self._buffer[i])
-                    i = (i + 1) % SEQNUM_BOUND
+                    i = (i + 1) % SEQ_NUM_BOUND
 
                 self._timed_seqnums.clear()
 
-                self._logger.log_info(f"Forwarded {(self._next_seqnum - self._base) % SEQNUM_BOUND} packets")
+                self._logger.log_info(f"Forwarded {(self._next_seqnum - self._base) % SEQ_NUM_BOUND} packets")
 
                 self._update_timeout_after_timeout()
                 self._timeouted = True
@@ -160,16 +160,25 @@ class GBNSocket:
 
 
     def _distance(self, start, end):
-        return (end - start) % SEQNUM_BOUND
+        return (end - start) % SEQ_NUM_BOUND
 
 
     def recv(self):
-        return self._recv_queue.get()
+        if not self._running:
+            if self._recv_queue.empty():
+                return Result(True)
+
+        data = self._recv_queue.get()
+
+        if data is None:
+            return Result(True)
+
+        return Result(False, data)
 
 
     def _ack_in_window(self, ack_number):
-        distance = (ack_number - self._base) % SEQNUM_BOUND
-        pending = (self._next_seqnum - self._base) % SEQNUM_BOUND
+        distance = (ack_number - self._base) % SEQ_NUM_BOUND
+        pending = (self._next_seqnum - self._base) % SEQ_NUM_BOUND
 
         return 0 < distance <= pending
 
@@ -192,7 +201,7 @@ class GBNSocket:
             self._buffer[fin_seq] = fin
             self._socket.send(fin)
 
-            self._next_seqnum = (self._next_seqnum + 1) % SEQNUM_BOUND
+            self._next_seqnum = (self._next_seqnum + 1) % SEQ_NUM_BOUND
 
             self._window_cond.wait_for(lambda: self._base == self._next_seqnum)
 
@@ -209,6 +218,7 @@ class GBNSocket:
                 break
             sleep(self._timeout)
 
+        self._recv_queue.put(None)
         self._close_connection()
 
     def _update_timeout_after_timeout(self):

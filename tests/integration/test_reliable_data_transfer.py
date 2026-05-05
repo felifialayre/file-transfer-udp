@@ -1,5 +1,7 @@
 import threading
 from socket import AF_INET, SOCK_DGRAM, socket as skt
+
+from lib.reliable_data_transfer.go_back_n.gbn_socket import GBNSocket
 from lib.reliable_data_transfer.stop_and_wait.saw_socket import SAWSocket
 
 
@@ -33,8 +35,7 @@ def receiver(socket, results):
 
     results["received"] = data
 
-
-def test_stop_and_wait():
+def create_sockets():
     loopback = '127.0.0.1'
 
     socket1 = skt(AF_INET, SOCK_DGRAM)
@@ -49,17 +50,17 @@ def test_stop_and_wait():
     socket1.connect((loopback, port2))
     socket2.connect((loopback, port1))
 
-    saw_socket1 = SAWSocket(socket1)
-    saw_socket2 = SAWSocket(socket2)
+    return socket1, socket2
 
+def assert_file_transfer(socket1, socket2):
     results = {}
 
     receiver_thread = threading.Thread(
         target=receiver, args=(
-            saw_socket1, results), daemon=True)
+            socket1, results), daemon=True)
     sender_thread = threading.Thread(
         target=sender, args=(
-            saw_socket2, results), daemon=True)
+            socket2, results), daemon=True)
 
     receiver_thread.start()
     sender_thread.start()
@@ -68,3 +69,20 @@ def test_stop_and_wait():
     sender_thread.join(timeout=1.5)
 
     assert results["sent"] == results["received"]
+
+
+def test1_stop_and_wait():
+    socket1, socket2 = create_sockets()
+
+    saw_socket1 = SAWSocket(socket1)
+    saw_socket2 = SAWSocket(socket2)
+
+    assert_file_transfer(saw_socket1, saw_socket2)
+
+def test2_go_back_n():
+    socket1, socket2 = create_sockets()
+
+    gbn_socket1 = GBNSocket(socket1)
+    gbn_socket2 = GBNSocket(socket2)
+
+    assert_file_transfer(gbn_socket1, gbn_socket2)

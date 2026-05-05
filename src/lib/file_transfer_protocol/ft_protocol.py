@@ -1,4 +1,3 @@
-import os
 from lib.file_transfer_protocol.packets.chunk_packet import ChunkPacket
 from lib.file_transfer_protocol.packets.info_packet import InfoPacket
 from lib.logging.null_logger import NullLogger
@@ -46,7 +45,6 @@ class FTProtocol:
             file = open(path, "wb")
         except (FileNotFoundError, IOError):
             logger.log_critical(f"Invalid path: {path}")
-            print("hola")
             socket.close()
             return True
 
@@ -87,6 +85,7 @@ class FTProtocol:
             result = socket.send(packet.to_bytes())
 
             if result.is_fin():
+                file.close()
                 return True
 
             payload = next_payload

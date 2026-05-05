@@ -1,1 +1,1 @@
-sudo python3 src/start-server.py -H "$1" -p 35000 -s storage/ "${@:2}"
+sudo python3 src/start-server.py -H "$1" -p 35000 -s "$2" "${@:3}"

@@ -6,7 +6,7 @@ from lib.reliable_data_transfer.rdt_listener import RDTListener
 from lib.reliable_data_transfer.rdt_socket import RDTSocket
 
 
-def test_handshake():
+def test1_handshake():
     client_socket = skt(AF_INET, SOCK_DGRAM)
     server_socket = skt(AF_INET, SOCK_DGRAM)
 

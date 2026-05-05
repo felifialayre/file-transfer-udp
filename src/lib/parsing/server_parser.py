@@ -64,7 +64,7 @@ class ServerParser:
         else:
             mode = Mode.INFO
 
-        logger = Logger(file, log_id="SERVER", debug=False, mode=mode)
+        logger = Logger(file, log_id="SERVER", debug=True, mode=mode)
         socket = skt(AF_INET, SOCK_DGRAM)
 
         server = Server(

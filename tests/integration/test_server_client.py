@@ -6,7 +6,7 @@ from lib.reliable_data_transfer.protocol import Protocol
 from lib.server.server import Server
 
 
-def test_request():
+def test1_request():
     client_socket = skt(AF_INET, SOCK_DGRAM)
     server_socket = skt(AF_INET, SOCK_DGRAM)
 
@@ -35,7 +35,7 @@ def test_request():
     assert sent_data == recv_data
 
 
-def test_multiple_clients():
+def test2_multiple_clients():
     server_socket = skt(AF_INET, SOCK_DGRAM)
 
     server_address = ("127.0.0.1", 35002)
