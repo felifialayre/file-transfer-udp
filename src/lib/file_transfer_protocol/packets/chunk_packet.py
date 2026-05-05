@@ -7,7 +7,7 @@ HEADER_SIZE = 1
 @dataclass
 class ChunkPacket:
     def __init__(self, more_chunks, payload):
-        self.more_chunks = more_chunks
+        self._more_chunks = more_chunks
         self.payload = payload
 
     @classmethod
@@ -16,7 +16,7 @@ class ChunkPacket:
         return ChunkPacket(more_chunks, packet_bytes[1:])
 
     def to_bytes(self):
-        return bytes([1 if self.more_chunks else 0]) + self.payload
+        return bytes([1 if self._more_chunks else 0]) + self.payload
 
     def has_more_chunks(self):
-        return self.more_chunks
+        return self._more_chunks

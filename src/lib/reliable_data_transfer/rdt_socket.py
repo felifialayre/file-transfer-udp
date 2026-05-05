@@ -15,14 +15,15 @@ class RDTSocket:
         self._logger = logger
 
     def connect(self, srv_address, protocol):
+        self._logger.log_info(f"Connecting via {protocol.to_string()}")
         packet = HIPacket(protocol)
 
         while True:
-            self._logger.log_critical("Sending hi packet")
+            self._logger.log_info("Sending HiPacket")
             self._socket.sendto(packet.to_bytes(), srv_address)
 
             while True:
-                self._logger.log_critical("Waiting for server response")
+                self._logger.log_info("Waiting for server response")
                 self._socket.settimeout(TIMEOUT)
 
                 try:
@@ -36,15 +37,15 @@ class RDTSocket:
                     try:
                         packet = ResponsePacket.from_bytes(packet)
                     except (ValueError, IndexError, TypeError):
-                        self._logger.log_critical("Invalid handshake packet")
+                        self._logger.log_critical("Invalid ResponsePacket")
                         continue
 
-                    self._logger.log_critical("Received response")
+                    self._logger.log_info(f"Received response. Server waiting at port {packet.port}")
                     self._config_connection(srv_address, protocol, packet)
 
                     return
                 except timeout_error:
-                    self._logger.log_critical("Timed out")
+                    self._logger.log_info("Timed out")
                     break
                 finally:
                     self._socket.settimeout(None)
@@ -53,7 +54,7 @@ class RDTSocket:
         self._socket.connect((srv_address[0], packet.port))
         logger = Logger(
             self._logger.output, f"{
-                self._logger.log_id} SOCKET", self._logger.debug, self._logger.mode)
+                self._logger.log_id} {protocol.to_string()} SOCKET", self._logger.debug, self._logger.mode)
         self._wrapped_socket = protocol.wrap_socket(
             self._socket, logger)
 

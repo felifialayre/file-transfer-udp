@@ -16,7 +16,7 @@ class TestRDTListener(unittest.TestCase):
         listener = RDTListener(self.socket_mock, self.address, logger)
 
         self.assertEqual(self.address, listener._address)
-        self.assertEqual(self.socket_mock, listener._listen_socket)
+        self.assertEqual(self.socket_mock, listener._socket)
         self.assertEqual(self.socket_mock.address, self.address[0])
         self.assertEqual(self.socket_mock.port, self.address[1])
         self.assertEqual(logger, listener._logger)

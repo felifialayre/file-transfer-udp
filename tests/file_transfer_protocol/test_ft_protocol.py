@@ -21,7 +21,7 @@ class MyTestCase(unittest.TestCase):
         self.socket_mock.send(Result(False, self.chunk))
         self.socket_mock.send(Result(False, self.last_chunk))
 
-        closed = FTProtocol.recv_file(self.socket_mock, self.path)
+        closed = FTProtocol._recv_file(self.socket_mock, self.path)
 
         file = open(self.path, "r")
         line = file.readline()
@@ -32,7 +32,7 @@ class MyTestCase(unittest.TestCase):
     def test2_recv_file_ends_when_fin_packet(self):
         self.socket_mock.send(Result(True, self.chunk))
 
-        closed = FTProtocol.recv_file(self.socket_mock, self.path)
+        closed = FTProtocol._recv_file(self.socket_mock, self.path)
 
         file = open(self.path, "r")
         line = file.readline()
@@ -41,7 +41,7 @@ class MyTestCase(unittest.TestCase):
         self.assertTrue(closed)
 
     def test3_recv_file_closes_when_invalid_path(self):
-        closed = FTProtocol.recv_file(self.socket_mock, "banana/")
+        closed = FTProtocol._recv_file(self.socket_mock, "banana/")
 
         self.assertTrue(closed)
         self.assertTrue(self.socket_mock.is_closed())
@@ -49,7 +49,7 @@ class MyTestCase(unittest.TestCase):
     def test4_send_file_sends_file(self):
         path = "tests/data/2kb.bin"
 
-        closed = FTProtocol.send_file(self.socket_mock, path)
+        closed = FTProtocol._send_file(self.socket_mock, path)
 
         self.assertFalse(closed)
 
@@ -68,7 +68,7 @@ class MyTestCase(unittest.TestCase):
         self.assertEqual(data2, packet2.payload)
 
     def test5_send_file_closes_when_invalid_path(self):
-        closed = FTProtocol.send_file(self.socket_mock, "banana/")
+        closed = FTProtocol._send_file(self.socket_mock, "banana/")
 
         self.assertTrue(closed)
         self.assertTrue(self.socket_mock.is_closed())

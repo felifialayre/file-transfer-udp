@@ -21,7 +21,7 @@ class TestServer(unittest.TestCase):
 
         self.assertEqual(self.address, server._address)
         self.assertEqual(self.path, server._storage_dir_path)
-        self.assertEqual(self.socket_mock, server._listener._listen_socket)
+        self.assertEqual(self.socket_mock, server._listener._socket)
         self.assertEqual(logger, server._logger)
 
     def test2_defaults(self):

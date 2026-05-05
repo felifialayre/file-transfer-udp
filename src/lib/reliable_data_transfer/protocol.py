@@ -18,3 +18,10 @@ class Protocol(Enum):
                 return SAWSocket(socket, logger=logger)
             case Protocol.GBN:
                 return GBNSocket(socket, logger=logger)
+
+    def to_string(self):
+        match self:
+            case Protocol.SAW:
+                return "SAW"
+            case Protocol.GBN:
+                return "GBN"

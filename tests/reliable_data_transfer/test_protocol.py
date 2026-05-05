@@ -22,3 +22,7 @@ class TestProtocol(unittest.TestCase):
         protocol = Protocol(protocol)
 
         self.assertEqual(self.gbn, protocol)
+
+    def test2_string(self):
+        self.assertEqual("SAW", self.saw.to_string())
+        self.assertEqual("GBN", self.gbn.to_string())

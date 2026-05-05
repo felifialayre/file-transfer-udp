@@ -9,8 +9,13 @@ class Server:
     def __init__(self, address, storage_dir_path, socket, logger=NullLogger()):
         self._address = address
         self._storage_dir_path = storage_dir_path
-        self._listener = RDTListener(socket, address, logger=logger)
         self._logger = logger
+
+        logger = Logger(
+            self._logger.output, f"{
+            self._logger.log_id} LISTENER", self._logger.debug, self._logger.mode)
+
+        self._listener = RDTListener(socket, address, logger=logger)
 
     def start(self):
         while True:
@@ -19,10 +24,11 @@ class Server:
             self._launch_handle_request(socket, address, logger)
 
     def close(self):
+        self._logger.log_critical(f"Closing server")
         self._listener.close()
 
     def _launch_handle_request(self, socket, address, logger):
-        self._logger.log_info(f"Launching handler for {address}")
+        self._logger.log_critical(f"Launching handler for {address}")
 
         Thread(
             target=self._handle_request,
@@ -35,7 +41,7 @@ class Server:
                 logger.log_id} FTP", logger.debug, logger.mode)
 
         while True:
-            logger.log_info("Waiting for new request")
+            logger.log_info(f"Waiting for new request from {address}")
 
             if FTProtocol.server_handle(
                     socket, self._storage_dir_path, ftp_logger):
