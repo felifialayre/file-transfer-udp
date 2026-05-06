@@ -29,7 +29,6 @@ class SAWSocket:
         self._last_sent_packet_was_acked_condition = Condition(Lock())
 
         self._last_sent_packet = None
-        self._last_sent_packet_lock = Lock()
 
         self._estimated_rtt = 0
         self._dev_rtt = 0
@@ -85,8 +84,7 @@ class SAWSocket:
             packet = SAWPacket.data_packet(data[:MTU], self._send_seq_number)
             self._socket.send(packet.to_bytes())
 
-            with self._last_sent_packet_lock:
-                self._last_sent_packet = packet
+            self._last_sent_packet = packet
 
             self._last_sent_packet_was_acked = False
             self._last_sent_packet_was_acked_condition.notify_all()
@@ -101,8 +99,11 @@ class SAWSocket:
                 lambda: self._last_sent_packet_was_acked)
 
             self._logger.log_info("Sending FIN packet")
-            self._socket.send(SAWPacket.fin_packet().to_bytes())
+            fin_packet = SAWPacket.fin_packet()
+            self._socket.send(fin_packet.to_bytes())
+
             self._last_sent_packet_was_acked = False
+            self._last_sent_packet = fin_packet
             self._last_sent_packet_was_acked_condition.notify_all()
 
             self._logger.log_info(
@@ -228,11 +229,10 @@ class SAWSocket:
 
                     self._logger.log_info("Timeout reached")
 
-                    with self._last_sent_packet_lock:
-                        self._logger.log_trace("Forwarding packet")
-                        self._socket.send(self._last_sent_packet.to_bytes())
-                        self._last_sent_time = time
-                        self._update_timeout_after_timeout()
+                    self._logger.log_trace("Forwarding packet")
+                    self._socket.send(self._last_sent_packet.to_bytes())
+                    self._last_sent_time = time
+                    self._update_timeout_after_timeout()
 
         self._logger.log_trace("Timeout thread finished")
 
