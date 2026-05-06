@@ -3,6 +3,7 @@ from dataclasses import dataclass
 HEADER_SIZE = 3
 SEQ_NUM_BOUND = 2 ** 16
 
+
 @dataclass
 class GBNPacket:
     def __init__(self, sequence_number, data=b"", ack=False, fin=False):
@@ -28,8 +29,10 @@ class GBNPacket:
 
     def to_bytes(self):
         flags = 0
-        if self._ack: flags |= 0x80
-        if self._fin: flags |= 0x40
+        if self._ack:
+            flags |= 0x80
+        if self._fin:
+            flags |= 0x40
         header_flags = bytes([flags])
 
         header_seq = self.sequence_number.to_bytes(2)

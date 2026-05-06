@@ -35,6 +35,7 @@ def test3_3_3mb_saw_download():
 def test4_5_3mb_saw_download():
     assert_time_and_transfer("5.3MB.jpg", "saw", "download.sh", "data/")
 
+
 def test5_816kb_saw_upload():
     assert_time_and_transfer("816KB.jpg", "saw", "upload.sh", "storage/")
 
@@ -65,6 +66,7 @@ def test11_3_3mb_gbn_download():
 
 def test12_5_3mb_gbn_download():
     assert_time_and_transfer("5.3MB.jpg", "gbn", "download.sh", "data/")
+
 
 def test13_816kb_gbn_upload():
     assert_time_and_transfer("816KB.jpg", "gbn", "upload.sh", "storage/")

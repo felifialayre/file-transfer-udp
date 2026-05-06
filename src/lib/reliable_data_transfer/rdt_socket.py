@@ -48,7 +48,9 @@ class RDTSocket:
                         self._logger.log_critical("Invalid ResponsePacket")
                         continue
 
-                    self._logger.log_info(f"Received response. Server waiting at port {packet.port}")
+                    self._logger.log_info(
+                        f"Received response. Server waiting at port {
+                            packet.port}")
                     self._config_connection(srv_address, protocol, packet)
 
                     return

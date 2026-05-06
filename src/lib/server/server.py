@@ -13,7 +13,7 @@ class Server:
 
         logger = Logger(
             self._logger.output, f"{
-            self._logger.log_id} LISTENER", self._logger.debug, self._logger.mode)
+                self._logger.log_id} LISTENER", self._logger.debug, self._logger.mode)
 
         self._listener = RDTListener(socket, address, logger=logger)
 

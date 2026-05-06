@@ -73,11 +73,15 @@ class SAWSocket:
             return Result(True)
 
         with self._last_sent_packet_was_acked_condition:
-            self._logger.log_trace(f"Waiting for last sent packet with sequence number {self._send_seq_number} to be acknowledged")
+            self._logger.log_trace(
+                f"Waiting for last sent packet with sequence number {
+                    self._send_seq_number} to be acknowledged")
             self._last_sent_packet_was_acked_condition.wait_for(
                 lambda: self._last_sent_packet_was_acked)
 
-            self._logger.log_trace(f"Sending data with sequence number {self._send_seq_number}")
+            self._logger.log_trace(
+                f"Sending data with sequence number {
+                    self._send_seq_number}")
             packet = SAWPacket.data_packet(data[:MTU], self._send_seq_number)
             self._socket.send(packet.to_bytes())
 
@@ -189,23 +193,32 @@ class SAWSocket:
                 self._last_sent_packet_was_acked = True
                 self._send_seq_number = 1 - self._send_seq_number
                 self._last_sent_packet_was_acked_condition.notify_all()
-                self._logger.log_trace(f"Received ACK packet with correct sequence number {packet.sequence_number}")
+                self._logger.log_trace(
+                    f"Received ACK packet with correct sequence number {
+                        packet.sequence_number}")
             else:
-                self._logger.log_trace(f"Received ACK packet with incorrect sequence number {packet.sequence_number}")
+                self._logger.log_trace(
+                    f"Received ACK packet with incorrect sequence number {
+                        packet.sequence_number}")
 
     def _handle_data(self, packet):
         if self._recv_seq_number == packet.sequence_number:
-            self._logger.log_trace(f"Received data with correct sequence number {self._recv_seq_number}")
+            self._logger.log_trace(
+                f"Received data with correct sequence number {
+                    self._recv_seq_number}")
             self._acknowledge(self._recv_seq_number)
             self._recv_seq_number = 1 - self._recv_seq_number
             self._recv_queue.put(packet.data)
         else:
-            self._logger.log_trace(f"Received data with incorrect sequence number {packet.sequence_number}")
+            self._logger.log_trace(
+                f"Received data with incorrect sequence number {
+                    packet.sequence_number}")
             self._acknowledge(packet.sequence_number)
 
     def _acknowledge(self, sequence_number):
         ack_packet = SAWPacket.ack_packet(sequence_number)
-        self._logger.log_trace(f"Sending ACK packet with sequence number {sequence_number}")
+        self._logger.log_trace(
+            f"Sending ACK packet with sequence number {sequence_number}")
         self._socket.send(ack_packet.to_bytes())
 
     def _handle_timeouts(self):
@@ -216,10 +229,13 @@ class SAWSocket:
                     lambda: not self._last_sent_packet_was_acked)
 
                 self._last_sent_time = perf_counter()
-                self._logger.log_trace(f"Starting timer for packet {self._send_seq_number}")
+                self._logger.log_trace(
+                    f"Starting timer for packet {
+                        self._send_seq_number}")
 
                 while not self._closed:
-                    self._logger.log_trace("Waiting for packet to be acknowledged or timed out")
+                    self._logger.log_trace(
+                        "Waiting for packet to be acknowledged or timed out")
                     self._last_sent_packet_was_acked_condition.wait_for(
                         self._timeout_condition, self._timeout)
 
@@ -252,7 +268,9 @@ class SAWSocket:
 
     def _update_timeout_after_timeout(self):
         self._timeout *= 2
-        self._logger.log_trace(f"Doubling timeout. New timeout: {self._timeout}")
+        self._logger.log_trace(
+            f"Doubling timeout. New timeout: {
+                self._timeout}")
 
     def _update_timeout_after_ack(self, sample_rtt):
         self._update_dev_rtt(sample_rtt)
@@ -279,4 +297,6 @@ class SAWSocket:
             self._dev_rtt,
             MIN_TIMEOUT)
 
-        self._logger.log_trace(f"Updating timeout with RTT. New timeout: {self._timeout}")
+        self._logger.log_trace(
+            f"Updating timeout with RTT. New timeout: {
+                self._timeout}")

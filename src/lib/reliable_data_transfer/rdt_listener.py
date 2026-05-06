@@ -44,7 +44,9 @@ class RDTListener:
         self._socket.close()
 
     def _handle_new_connection(self, hi_packet, address):
-        self._logger.log_info(f"New connection from {address} via {hi_packet.protocol.to_string()}")
+        self._logger.log_info(
+            f"New connection from {address} via {
+                hi_packet.protocol.to_string()}")
 
         socket = skt(AF_INET, SOCK_DGRAM)
         socket.bind((self._address[0], 0))
@@ -72,6 +74,7 @@ class RDTListener:
             debug=self._logger.debug,
             mode=self._logger.mode)
 
-        wrapped_socket = RDTSocket.from_protocol(socket, hi_packet.protocol, socket_logger)
+        wrapped_socket = RDTSocket.from_protocol(
+            socket, hi_packet.protocol, socket_logger)
 
         return wrapped_socket, logger

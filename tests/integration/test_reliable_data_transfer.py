@@ -35,6 +35,7 @@ def receiver(socket, results):
 
     results["received"] = data
 
+
 def create_sockets():
     loopback = '127.0.0.1'
 
@@ -51,6 +52,7 @@ def create_sockets():
     socket2.connect((loopback, port1))
 
     return socket1, socket2
+
 
 def assert_file_transfer(socket1, socket2):
     results = {}
@@ -78,6 +80,7 @@ def test1_stop_and_wait():
     saw_socket2 = SAWSocket(socket2)
 
     assert_file_transfer(saw_socket1, saw_socket2)
+
 
 def test2_go_back_n():
     socket1, socket2 = create_sockets()

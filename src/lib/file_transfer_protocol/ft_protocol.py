@@ -21,10 +21,14 @@ class FTProtocol:
         path = storage_path + packet.file_name
 
         if packet.is_download():
-            logger.log_critical(f"Client requested download of {packet.file_name}")
+            logger.log_critical(
+                f"Client requested download of {
+                    packet.file_name}")
             return FTProtocol._send_file(socket, path, logger)
         else:
-            logger.log_critical(f"Client requested upload of {packet.file_name}")
+            logger.log_critical(
+                f"Client requested upload of {
+                    packet.file_name}")
             return FTProtocol._recv_file(socket, path, logger)
 
     @classmethod
@@ -63,7 +67,8 @@ class FTProtocol:
             result = socket.recv()
 
             if result.is_fin():
-                logger.log_critical("Socket was closed. File wasn't received entirely")
+                logger.log_critical(
+                    "Socket was closed. File wasn't received entirely")
                 file.close()
                 return True
 
@@ -96,12 +101,15 @@ class FTProtocol:
             next_payload = file.read(CHUNK_SIZE)
             packet = ChunkPacket(len(next_payload) > 0, payload)
 
-            logger.log_trace(f"Sending file chunk {chunk} of size: {len(payload)}")
+            logger.log_trace(
+                f"Sending file chunk {chunk} of size: {
+                    len(payload)}")
             result = socket.send(packet.to_bytes())
             chunk += 1
 
             if result.is_fin():
-                logger.log_critical("Socket was closed. File wasn't sent entirely")
+                logger.log_critical(
+                    "Socket was closed. File wasn't sent entirely")
                 file.close()
                 return True
 

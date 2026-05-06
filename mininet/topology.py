@@ -28,7 +28,8 @@ def run(client_script, storage, file, protocol, log_mode):
 
     start = perf_counter()
 
-    client.cmd(f'bash scripts/{client_script} {server.IP()} {file} {protocol} {log_mode}')
+    client.cmd(
+        f'bash scripts/{client_script} {server.IP()} {file} {protocol} {log_mode}')
 
     request_time = perf_counter() - start
 

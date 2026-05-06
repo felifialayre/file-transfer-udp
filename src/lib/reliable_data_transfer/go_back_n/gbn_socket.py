@@ -21,7 +21,8 @@ DEFAULT_WINDOW_SIZE = 10
 
 
 class GBNSocket:
-    def __init__(self, socket, window_size=DEFAULT_WINDOW_SIZE, logger=NullLogger()):
+    def __init__(self, socket, window_size=DEFAULT_WINDOW_SIZE,
+                 logger=NullLogger()):
         self._socket = socket
         self._window_size = window_size
         self._logger = logger
@@ -75,20 +76,25 @@ class GBNSocket:
 
         with self._window_cond:
             self._logger.log_trace("Waiting for window to not be full")
-            self._window_cond.wait_for(lambda: self._closed or self._window_has_space())
+            self._window_cond.wait_for(
+                lambda: self._closed or self._window_has_space())
 
             if self._closed:
                 self._logger.log_info("Socket is closed")
                 return Result(True)
 
-            self._logger.log_trace(f"Sending data with sequence number {self._next_seq_num}")
+            self._logger.log_trace(
+                f"Sending data with sequence number {
+                    self._next_seq_num}")
             packet = GBNPacket.data_packet(self._next_seq_num, data)
             self._buffer[self._next_seq_num] = packet
 
             self._socket.send(packet.to_bytes())
 
             if self._base == self._next_seq_num:
-                self._logger.log_trace(f"Starting timer for packet {self._next_seq_num}")
+                self._logger.log_trace(
+                    f"Starting timer for packet {
+                        self._next_seq_num}")
                 self._timer_start = perf_counter()
 
             self._timed_seq_nums[self._next_seq_num] = perf_counter()
@@ -102,7 +108,8 @@ class GBNSocket:
         with self._window_cond:
             self._logger.log_info(
                 "Waiting for sent packets to be acknowledged before closing")
-            self._window_cond.wait_for(lambda: self._base == self._next_seq_num)
+            self._window_cond.wait_for(
+                lambda: self._base == self._next_seq_num)
 
             fin_packet = GBNPacket.fin_packet()
             self._buffer[self._next_seq_num] = fin_packet
@@ -117,7 +124,8 @@ class GBNSocket:
 
             self._logger.log_info(
                 f"Waiting for FIN packet to be acknowledged")
-            self._window_cond.wait_for(lambda: self._base == self._next_seq_num)
+            self._window_cond.wait_for(
+                lambda: self._base == self._next_seq_num)
 
         self._close_connection()
 
@@ -150,7 +158,8 @@ class GBNSocket:
             self._window_cond.notify_all()
 
     def _window_has_space(self):
-        return ((self._next_seq_num - self._base) % SEQ_NUM_BOUND) < self._window_size
+        return ((self._next_seq_num - self._base) %
+                SEQ_NUM_BOUND) < self._window_size
 
     def _recv(self):
         while not self._closed:
@@ -195,11 +204,13 @@ class GBNSocket:
             ack_number = packet.sequence_number
 
             if self._ack_in_window(ack_number):
-                self._logger.log_trace(f"Received ACK packet with correct sequence number {ack_number}")
+                self._logger.log_trace(
+                    f"Received ACK packet with correct sequence number {ack_number}")
 
                 while self._base != ack_number:
                     if self._base in self._buffer:
-                        self._logger.log_trace(f"Packet {self._base} was acknowledged")
+                        self._logger.log_trace(
+                            f"Packet {self._base} was acknowledged")
                         del self._buffer[self._base]
 
                     self._base = (self._base + 1) % SEQ_NUM_BOUND
@@ -208,7 +219,9 @@ class GBNSocket:
                     self._logger.log_trace(f"Timer stopped")
                     self._timer_start = None
                 else:
-                    self._logger.log_trace(f"Starting timer for packet {self._base}")
+                    self._logger.log_trace(
+                        f"Starting timer for packet {
+                            self._base}")
                     self._timer_start = perf_counter()
 
                 start = self._timed_seq_nums.get(ack_number)
@@ -217,7 +230,8 @@ class GBNSocket:
                     self._update_timeout_after_ack(perf_counter() - start)
                     self._timed_seq_nums.clear()
             else:
-                self._logger.log_trace(f"Received ACK packet with incorrect sequence number {ack_number}")
+                self._logger.log_trace(
+                    f"Received ACK packet with incorrect sequence number {ack_number}")
 
             self._window_cond.notify_all()
 
@@ -228,17 +242,23 @@ class GBNSocket:
     def _handle_data(self, packet):
         with self._window_cond:
             if packet.sequence_number == self._expected_seq_num:
-                self._logger.log_trace(f"Received data with correct sequence number {self._expected_seq_num}")
+                self._logger.log_trace(
+                    f"Received data with correct sequence number {
+                        self._expected_seq_num}")
                 self._recv_queue.put(packet.data)
-                self._expected_seq_num = (self._expected_seq_num + 1) % SEQ_NUM_BOUND
+                self._expected_seq_num = (
+                    self._expected_seq_num + 1) % SEQ_NUM_BOUND
             else:
-                self._logger.log_trace(f"Received data with incorrect sequence number {packet.sequence_number}")
+                self._logger.log_trace(
+                    f"Received data with incorrect sequence number {
+                        packet.sequence_number}")
 
             self._acknowledge(self._expected_seq_num)
 
     def _acknowledge(self, seq_num):
         ack_packet = GBNPacket.ack_packet(seq_num)
-        self._logger.log_trace(f"Sending ACK packet with sequence number {seq_num}")
+        self._logger.log_trace(
+            f"Sending ACK packet with sequence number {seq_num}")
         self._socket.send(ack_packet.to_bytes())
 
     def _ack_in_window(self, ack_number):
@@ -260,8 +280,11 @@ class GBNSocket:
                     break
 
                 while not self._closed:
-                    self._logger.log_trace(f"Waiting for packet {self._base} to be acknowledged or timed out")
-                    self._window_cond.wait_for(lambda: self._closed or self._timeout_condition(), self._timeout)
+                    self._logger.log_trace(
+                        f"Waiting for packet {
+                            self._base} to be acknowledged or timed out")
+                    self._window_cond.wait_for(
+                        lambda: self._closed or self._timeout_condition(), self._timeout)
 
                     if self._closed:
                         self._logger.log_info("Socket was closed")
@@ -285,19 +308,32 @@ class GBNSocket:
 
                     self._timed_seq_nums.clear()
 
-                    self._logger.log_info(f"Forwarded {(self._next_seq_num - self._base) % SEQ_NUM_BOUND} packets from {self._base} to {self._next_seq_num - 1}")
+                    self._logger.log_info(
+                        f"Forwarded {
+                            (
+                                self._next_seq_num -
+                                self._base) %
+                            SEQ_NUM_BOUND} packets from {
+                            self._base} to {
+                            self._next_seq_num -
+                            1}")
                     self._update_timeout_after_timeout()
-                    self._logger.log_trace(f"Starting timer for packet {self._base}")
+                    self._logger.log_trace(
+                        f"Starting timer for packet {
+                            self._base}")
                     self._timer_start = perf_counter()
 
         self._logger.log_trace("Timeout thread finished")
 
     def _timeout_condition(self):
-        return self._timer_start and (perf_counter() - self._timer_start > self._timeout)
+        return self._timer_start and (
+            perf_counter() - self._timer_start > self._timeout)
 
     def _update_timeout_after_timeout(self):
         self._timeout *= 2
-        self._logger.log_trace(f"Doubling timeout. New timeout: {self._timeout}")
+        self._logger.log_trace(
+            f"Doubling timeout. New timeout: {
+                self._timeout}")
 
     def _update_timeout_after_ack(self, sample_rtt):
         self._update_dev_rtt(sample_rtt)
@@ -324,4 +360,6 @@ class GBNSocket:
             self._dev_rtt,
             MIN_TIMEOUT)
 
-        self._logger.log_trace(f"Updating timeout with RTT. New timeout: {self._timeout}")
+        self._logger.log_trace(
+            f"Updating timeout with RTT. New timeout: {
+                self._timeout}")
