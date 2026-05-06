@@ -295,7 +295,7 @@ class GBNSocket:
                         self._logger.log_trace("Packet was acknowledged")
                         break
 
-                    self._logger.log_critical("Timeout reached")
+                    self._logger.log_trace("Timeout reached")
                     self._timed_out = True
 
                     i = self._base
@@ -308,7 +308,7 @@ class GBNSocket:
 
                     self._timed_seq_nums.clear()
 
-                    self._logger.log_info(
+                    self._logger.log_trace(
                         f"Forwarded {
                             (
                                 self._next_seq_num -

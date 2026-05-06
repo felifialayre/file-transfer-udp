@@ -77,9 +77,8 @@ class RDTSocket:
 
     def _config_connection(self, srv_address, protocol, packet):
         self._socket.connect((srv_address[0], packet.port))
-        logger = Logger(
-            self._logger.output, f"{
-                self._logger.log_id} {protocol.to_string()} SOCKET", self._logger.debug, self._logger.mode)
+        logger = Logger.from_logger(f"{
+            self._logger.log_id} {protocol.to_string()} SOCKET", self._logger)
         self._wrapped_socket = protocol.wrap_socket(
             self._socket, logger)
 

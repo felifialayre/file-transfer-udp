@@ -13,9 +13,8 @@ class Client:
         logger.log_critical(f"Bound to {socket.getsockname()}")
         self._logger = logger
 
-        logger = Logger(
-            self._logger.output, f"{
-                self._logger.log_id} SOCKET", self._logger.debug, self._logger.mode)
+        logger = Logger.from_logger(f"{
+            self._logger.log_id} SOCKET", logger)
 
         self._socket = RDTSocket(socket, logger)
 
@@ -35,9 +34,8 @@ class Client:
             self, is_download, file_path, file_name, protocol):
         self._socket.connect(self._srv_address, protocol)
 
-        logger = Logger(
-            self._logger.output, f"{
-                self._logger.log_id} FTP", self._logger.debug, self._logger.mode)
+        logger = Logger.from_logger(f"{
+            self._logger.log_id} FTP", self._logger)
 
         if FTProtocol.client_handle(
                 self._socket,

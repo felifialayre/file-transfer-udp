@@ -66,13 +66,9 @@ class RDTListener:
         self._logger.log_critical("Sending ResponsePacket")
         self._socket.sendto(response_packet,
                             address)
-        logger = Logger(
-            self._logger.output, f"SERVER {port}", self._logger.debug, self._logger.mode)
-        socket_logger = Logger(
-            logger.output,
-            log_id=f"{logger.log_id} {hi_packet.protocol.to_string()} SOCKET",
-            debug=self._logger.debug,
-            mode=self._logger.mode)
+        logger = Logger.from_logger(f"SERVER {port}", self._logger)
+        socket_logger = Logger.from_logger(
+            f"{logger.log_id} {hi_packet.protocol.to_string()} SOCKET", self._logger)
 
         wrapped_socket = RDTSocket.from_protocol(
             socket, hi_packet.protocol, socket_logger)

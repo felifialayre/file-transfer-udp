@@ -252,7 +252,7 @@ class SAWSocket:
                             time - self._last_sent_time)
                         break
 
-                    self._logger.log_info("Timeout reached")
+                    self._logger.log_trace("Timeout reached")
                     self._timed_out = True
 
                     self._logger.log_trace("Forwarding packet")

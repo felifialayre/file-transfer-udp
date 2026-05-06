@@ -7,6 +7,7 @@ class NullLogger:
         self.output = open(os.devnull, 'w')
         self.debug = False
         self.mode = 0
+        self.init_time = 0
 
     def log(self, text):
         pass

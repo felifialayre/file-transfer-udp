@@ -11,9 +11,8 @@ class Server:
         self._storage_dir_path = storage_dir_path
         self._logger = logger
 
-        logger = Logger(
-            self._logger.output, f"{
-                self._logger.log_id} LISTENER", self._logger.debug, self._logger.mode)
+        logger = Logger.from_logger(f"{
+            self._logger.log_id} LISTENER", self._logger)
 
         self._listener = RDTListener(socket, address, logger=logger)
 
@@ -36,9 +35,8 @@ class Server:
         ).start()
 
     def _handle_request(self, socket, address, logger=NullLogger()):
-        ftp_logger = Logger(
-            logger.output, f"{
-                logger.log_id} FTP", logger.debug, logger.mode)
+        ftp_logger = Logger.from_logger(f"{
+            logger.log_id} FTP", logger)
 
         while True:
             logger.log_info(f"Waiting for new request from {address}")
