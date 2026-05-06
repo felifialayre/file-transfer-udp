@@ -3,6 +3,7 @@ from lib.logging.logger import Logger
 from lib.logging.null_logger import NullLogger
 from lib.reliable_data_transfer.handshake.hi_packet import PACKET_SIZE, HIPacket
 from lib.reliable_data_transfer.handshake.response_packet import ResponsePacket
+from lib.reliable_data_transfer.rdt_socket import RDTSocket
 
 
 class RDTListener:
@@ -71,7 +72,6 @@ class RDTListener:
             debug=self._logger.debug,
             mode=self._logger.mode)
 
-        wrapped_socket = hi_packet.protocol.wrap_socket(
-            socket, socket_logger)
+        wrapped_socket = RDTSocket.from_protocol(socket, hi_packet.protocol, socket_logger)
 
         return wrapped_socket, logger

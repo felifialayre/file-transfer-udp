@@ -31,7 +31,12 @@ class FTProtocol:
     def client_handle(cls, socket, file_path, file_name,
                       is_download, logger=NullLogger()):
         packet = InfoPacket(is_download, file_name)
-        socket.send(packet.to_bytes())
+        result = socket.send(packet.to_bytes())
+
+        if result.is_fin():
+            logger.log_critical("Socket was closed. No InfoPacket sent")
+            return True
+
         logger.log_info("InfoPacket sent")
 
         path = file_path + file_name

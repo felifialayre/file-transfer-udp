@@ -2,7 +2,7 @@ import unittest
 from lib.reliable_data_transfer.stop_and_wait.saw_packet import SAWPacket
 
 
-class TestSawPacket(unittest.TestCase):
+class TestSAWPacket(unittest.TestCase):
     def setUp(self):
         self.data = b"hello"
         self.sequence_number = 0
@@ -12,8 +12,8 @@ class TestSawPacket(unittest.TestCase):
 
         self.assertEqual(self.data, packet.data)
         self.assertEqual(self.sequence_number, packet.sequence_number)
-        self.assertFalse(packet.ack)
-        self.assertFalse(packet.fin)
+        self.assertFalse(packet._ack)
+        self.assertFalse(packet._fin)
 
     def test2_bytes(self):
         packet = SAWPacket(self.data, self.sequence_number, False, False)
@@ -54,3 +54,9 @@ class TestSawPacket(unittest.TestCase):
         self.assertEqual(0, fin_ack_packet.sequence_number)
         self.assertTrue(fin_ack_packet.is_ack())
         self.assertTrue(fin_ack_packet.is_fin())
+
+    def test7_invalid_packet(self):
+        invalid_packet = b""
+
+        with self.assertRaises(ValueError):
+            SAWPacket.from_bytes(invalid_packet)

@@ -14,6 +14,14 @@ class RDTSocket:
         self._wrapped_socket = None
         self._logger = logger
 
+    @classmethod
+    def from_protocol(cls, socket, protocol, logger=NullLogger()):
+        wrapped_socket = protocol.wrap_socket(socket, logger)
+        rdt_socket = RDTSocket(socket, logger)
+        rdt_socket._wrapped_socket = wrapped_socket
+
+        return rdt_socket
+
     def connect(self, srv_address, protocol):
         self._logger.log_info(f"Connecting via {protocol.to_string()}")
         packet = HIPacket(protocol)
@@ -50,17 +58,6 @@ class RDTSocket:
                 finally:
                     self._socket.settimeout(None)
 
-    def _config_connection(self, srv_address, protocol, packet):
-        self._socket.connect((srv_address[0], packet.port))
-        logger = Logger(
-            self._logger.output, f"{
-                self._logger.log_id} {protocol.to_string()} SOCKET", self._logger.debug, self._logger.mode)
-        self._wrapped_socket = protocol.wrap_socket(
-            self._socket, logger)
-
-        self._logger.log_critical("Connected to server")
-        return
-
     def send(self, data):
         if self._wrapped_socket is None:
             raise Exception("Socket not connected")
@@ -75,3 +72,14 @@ class RDTSocket:
         if self._wrapped_socket is None:
             raise Exception("Socket not connected")
         return self._wrapped_socket.close()
+
+    def _config_connection(self, srv_address, protocol, packet):
+        self._socket.connect((srv_address[0], packet.port))
+        logger = Logger(
+            self._logger.output, f"{
+                self._logger.log_id} {protocol.to_string()} SOCKET", self._logger.debug, self._logger.mode)
+        self._wrapped_socket = protocol.wrap_socket(
+            self._socket, logger)
+
+        self._logger.log_critical("Connected to server")
+        return
