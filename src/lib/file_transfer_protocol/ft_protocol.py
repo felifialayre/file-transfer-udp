@@ -68,7 +68,7 @@ class FTProtocol:
             file.write(packet.payload)
             chunk += 1
 
-            if not packet.more_chunks:
+            if not packet.has_more_chunks():
                 logger.log_info(f"Finished receiving file: {path}")
                 file.close()
                 return False

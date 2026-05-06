@@ -2,7 +2,7 @@ from topology import run
 
 
 def assert_time_and_transfer(file, protocol, script, storage):
-    time = run(script, storage, file, protocol, "")
+    time = run(script, storage, file, protocol, "-v")
 
     assert (time / 60) <= 2.0
 

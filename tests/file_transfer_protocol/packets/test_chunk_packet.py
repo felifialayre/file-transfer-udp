@@ -10,7 +10,7 @@ class TestChunkPacket(unittest.TestCase):
         packet = ChunkPacket(False, self.data)
 
         self.assertEqual(self.data, packet.payload)
-        self.assertFalse(packet.more_chunks)
+        self.assertFalse(packet._more_chunks)
 
     def test2_bytes(self):
         packet = ChunkPacket(False, self.data)

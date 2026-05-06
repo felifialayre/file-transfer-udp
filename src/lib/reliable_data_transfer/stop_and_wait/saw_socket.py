@@ -42,10 +42,14 @@ class SAWSocket:
 
         self._logger = logger
 
+        self._logger.log_info("Launching receive thread")
+
         Thread(
             target=self._recv,
             args=()
         ).start()
+
+        self._logger.log_info("Launching timeout thread")
 
         Thread(
             target=self._handle_timeouts,
@@ -55,23 +59,29 @@ class SAWSocket:
     def recv(self):
         if self._closed:
             if self._recv_queue.empty():
+                self._logger.log_info("No more data to receive")
                 return Result(True)
 
         data = self._recv_queue.get()
 
         if data is None:
+            self._logger.log_info("No more data to receive")
             return Result(True)
 
+        self._logger.log_trace("Returning data")
         return Result(False, data)
 
     def send(self, data):
         if self._closed:
+            self._logger.log_info("Socket is closed")
             return Result(True)
 
         with self._last_sent_packet_was_acked_condition:
+            self._logger.log_trace(f"Waiting for last sent packet with sequence number {self._send_seq_number} to be acknowledged")
             self._last_sent_packet_was_acked_condition.wait_for(
                 lambda: self._last_sent_packet_was_acked)
-            self._logger.log_trace("Sending data")
+
+            self._logger.log_trace(f"Sending data with sequence number {self._send_seq_number}")
             packet = SAWPacket.data_packet(data[:MTU], self._send_seq_number)
             self._socket.send(packet.to_bytes())
 
@@ -85,14 +95,18 @@ class SAWSocket:
 
     def close(self):
         with self._last_sent_packet_was_acked_condition:
+            self._logger.log_info(
+                f"Waiting for last sent packet to be acknowledged before closing")
             self._last_sent_packet_was_acked_condition.wait_for(
                 lambda: self._last_sent_packet_was_acked)
 
-            self._logger.log_trace("Sending FIN")
+            self._logger.log_info("Sending FIN packet")
             self._socket.send(SAWPacket.fin_packet().to_bytes())
             self._last_sent_packet_was_acked = False
             self._last_sent_packet_was_acked_condition.notify_all()
 
+            self._logger.log_info(
+                f"Waiting for last FIN packet to be acknowledged")
             self._last_sent_packet_was_acked_condition.wait_for(
                 lambda: self._last_sent_packet_was_acked)
 
@@ -102,16 +116,70 @@ class SAWSocket:
             self._last_sent_packet_was_acked = False
             self._last_sent_packet_was_acked_condition.notify_all()
 
+    def _recv(self):
+        while not self._closed:
+            try:
+                self._logger.log_trace("Receiving packet")
+                packet_bytes = self._socket.recv(MTU + HEADER_SIZE)
+            except TimeoutError:
+                self._logger.log_info("Socket was closed")
+                return
+
+            if self._closed:
+                self._logger.log_info("Socket was closed")
+                break
+
+            try:
+                packet = SAWPacket.from_bytes(packet_bytes)
+            except (ValueError, IndexError, TypeError):
+                self._logger.log_critical("Invalid SAW packet")
+                continue
+
+            if packet.is_fin():
+                self._handle_fin()
+                break
+            elif packet.is_ack():
+                self._handle_ack()
+            else:
+                self._handle_data(packet)
+
+        self._logger.log_info("Receive thread finished")
+
+    def _handle_fin(self):
+        self._logger.log_info("Received FIN packet")
+        self._answer_close()
+
+    def _handle_ack(self):
+        self._logger.log_trace("Received ACK packet")
+
+        with self._last_sent_packet_was_acked_condition:
+            self._last_sent_packet_was_acked = True
+            self._send_seq_number = 1 - self._send_seq_number
+            self._last_sent_packet_was_acked_condition.notify_all()
+
+    def _handle_data(self, packet):
+        if self._recv_seq_number == packet.sequence_number:
+            self._logger.log_trace("Received data with correct sequence number")
+            self._acknowledge()
+            self._recv_seq_number = 1 - self._recv_seq_number
+            self._recv_queue.put(packet.data)
+        else:
+            self._logger.log_trace("Received data with incorrect sequence number")
+            self._acknowledge()
+
     def _answer_close(self):
         self._acknowledge()
+        self._logger.log_trace("Waiting for ACK to be received")
         sleep(self._timeout)
 
         while True:
             try:
-                self._socket.send(SAWPacket.ack_packet().to_bytes())
+                self._acknowledge()
             except socket_error:
+                self._logger.log_info("Socket was closed")
                 break
 
+            self._logger.log_trace("Waiting for ACK to be received")
             sleep(self._timeout)
 
         self._logger.log_info("Closing socket")
@@ -123,45 +191,6 @@ class SAWSocket:
             self._last_sent_packet_was_acked = not self._last_sent_packet_was_acked
             self._last_sent_packet_was_acked_condition.notify_all()
 
-    def _recv(self):
-        while not self._closed:
-            try:
-                packet_bytes = self._socket.recv(MTU + HEADER_SIZE)
-            except TimeoutError:
-                return
-
-            if self._closed:
-                break
-
-            self._logger.log_trace("Received bytes")
-
-            try:
-                packet = SAWPacket.from_bytes(packet_bytes)
-            except (ValueError, IndexError, TypeError):
-                self._logger.log_critical("Invalid SAW packet")
-                continue
-
-            if packet.is_fin():
-                self._logger.log_info("FIN packet")
-                self._answer_close()
-                break
-            elif packet.is_ack():
-                self._logger.log_info("ACK packet")
-
-                with self._last_sent_packet_was_acked_condition:
-                    self._last_sent_packet_was_acked = True
-                    self._send_seq_number = 1 - self._send_seq_number
-                    self._last_sent_packet_was_acked_condition.notify_all()
-            elif self._recv_seq_number == packet.sequence_number:
-                self._logger.log_trace("Correct sequence number")
-                self._acknowledge()
-                self._recv_seq_number = 1 - self._recv_seq_number
-                self._recv_queue.put(packet.data)
-            else:
-                self._logger.log_trace("Incorrect sequence number")
-                self._acknowledge()
-
-        self._logger.log_trace("Receive thread finished")
 
     def _acknowledge(self):
         ack_packet = SAWPacket.ack_packet()
@@ -171,20 +200,28 @@ class SAWSocket:
     def _handle_timeouts(self):
         while not self._closed:
             with self._last_sent_packet_was_acked_condition:
+                self._logger.log_trace("Waiting for packet to be sent")
+
                 self._last_sent_packet_was_acked_condition.wait_for(
                     lambda: not self._last_sent_packet_was_acked)
+
                 self._last_sent_time = perf_counter()
+                self._logger.log_trace("Timer started")
 
                 while not self._closed:
                     self._last_sent_packet_was_acked_condition.wait_for(
                         self._timeout_condition, self._timeout)
+                    self._logger.log_trace("Waiting for packet to be acknowledged or timed out")
 
                     if self._closed:
+                        self._logger.log_info("Socket was closed")
                         break
 
                     time = perf_counter()
 
                     if self._last_sent_packet_was_acked:
+                        self._logger.log_trace("Packet was acknowledged")
+
                         self._update_timeout_after_ack(
                             time - self._last_sent_time)
                         break
@@ -205,6 +242,7 @@ class SAWSocket:
 
     def _update_timeout_after_timeout(self):
         self._timeout *= 2
+        self._logger.log_trace(f"Doubling timeout. New timeout: {self._timeout}")
 
     def _update_timeout_after_ack(self, sample_rtt):
         self._update_dev_rtt(sample_rtt)
@@ -230,3 +268,5 @@ class SAWSocket:
             4 *
             self._dev_rtt,
             MIN_TIMEOUT)
+
+        self._logger.log_trace(f"Updating timeout with RTT. New timeout: {self._timeout}")
