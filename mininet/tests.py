@@ -35,37 +35,36 @@ def test3_3_3mb_saw_download():
 def test4_5_3mb_saw_download():
     assert_time_and_transfer("5.3MB.jpg", "saw", "download.sh", "data/")
 
-
-def test5_816kb_gbn_download():
-    assert_time_and_transfer("816KB.jpg", "gbn", "download.sh", "data/")
-
-
-def test6_1_9mb_gbn_download():
-    assert_time_and_transfer("1.9MB.jpg", "gbn", "download.sh", "data/")
-
-
-def test7_3_3mb_gbn_download():
-    assert_time_and_transfer("3.3MB.jpg", "gbn", "download.sh", "data/")
-
-
-def test8_5_3mb_gbn_download():
-    assert_time_and_transfer("5.3MB.jpg", "gbn", "download.sh", "data/")
-
-def test9_816kb_saw_upload():
+def test5_816kb_saw_upload():
     assert_time_and_transfer("816KB.jpg", "saw", "upload.sh", "storage/")
 
 
-def test10_1_9mb_saw_upload():
+def test6_1_9mb_saw_upload():
     assert_time_and_transfer("1.9MB.jpg", "saw", "upload.sh", "storage/")
 
 
-def test11_3_3mb_saw_upload():
+def test7_3_3mb_saw_upload():
     assert_time_and_transfer("3.3MB.jpg", "saw", "upload.sh", "storage/")
 
 
-def test12_5_3mb_saw_upload():
+def test8_5_3mb_saw_upload():
     assert_time_and_transfer("5.3MB.jpg", "saw", "upload.sh", "storage/")
 
+
+def test9_816kb_gbn_download():
+    assert_time_and_transfer("816KB.jpg", "gbn", "download.sh", "data/")
+
+
+def test10_1_9mb_gbn_download():
+    assert_time_and_transfer("1.9MB.jpg", "gbn", "download.sh", "data/")
+
+
+def test11_3_3mb_gbn_download():
+    assert_time_and_transfer("3.3MB.jpg", "gbn", "download.sh", "data/")
+
+
+def test12_5_3mb_gbn_download():
+    assert_time_and_transfer("5.3MB.jpg", "gbn", "download.sh", "data/")
 
 def test13_816kb_gbn_upload():
     assert_time_and_transfer("816KB.jpg", "gbn", "upload.sh", "storage/")

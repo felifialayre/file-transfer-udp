@@ -32,7 +32,7 @@ class TestSawPacket(unittest.TestCase):
         self.assertFalse(data_packet.is_fin())
 
     def test4_ack_packet(self):
-        ack_packet = SAWPacket.ack_packet()
+        ack_packet = SAWPacket.ack_packet(0)
 
         self.assertEqual(b"", ack_packet.data)
         self.assertEqual(0, ack_packet.sequence_number)
@@ -46,3 +46,11 @@ class TestSawPacket(unittest.TestCase):
         self.assertEqual(0, fin_packet.sequence_number)
         self.assertFalse(fin_packet.is_ack())
         self.assertTrue(fin_packet.is_fin())
+
+    def test6_fin_ack_packet(self):
+        fin_ack_packet = SAWPacket.fin_ack_packet()
+
+        self.assertEqual(b"", fin_ack_packet.data)
+        self.assertEqual(0, fin_ack_packet.sequence_number)
+        self.assertTrue(fin_ack_packet.is_ack())
+        self.assertTrue(fin_ack_packet.is_fin())

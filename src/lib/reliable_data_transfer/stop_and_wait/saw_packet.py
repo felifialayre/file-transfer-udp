@@ -35,8 +35,8 @@ class SAWPacket:
         return cls(data, sequence_number, False, False)
 
     @classmethod
-    def ack_packet(cls):
-        return cls(b"", 0, True, False)
+    def ack_packet(cls, sequence_number):
+        return cls(b"", sequence_number, True, False)
 
     def is_ack(self):
         return self.ack
@@ -47,3 +47,7 @@ class SAWPacket:
 
     def is_fin(self):
         return self.fin
+
+    @classmethod
+    def fin_ack_packet(cls):
+        return cls(b"", 0, True, True)
