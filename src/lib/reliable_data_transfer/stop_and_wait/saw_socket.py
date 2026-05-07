@@ -15,6 +15,8 @@ MIN_TIMEOUT = 0.005
 MTU = 1500 - HEADER_SIZE
 RECV_QUEUE_SIZE = 10
 
+CLOSE_RETRIES = 10
+
 
 class SAWSocket:
     def __init__(self, socket, logger=NullLogger()):
@@ -110,7 +112,7 @@ class SAWSocket:
             self._logger.log_info(
                 f"Waiting for FIN packet to be acknowledged")
             self._last_sent_packet_was_acked_condition.wait_for(
-                lambda: self._last_sent_packet_was_acked)
+                lambda: self._last_sent_packet_was_acked, self._timeout * CLOSE_RETRIES)
 
             self._close_connection()
 
@@ -121,7 +123,7 @@ class SAWSocket:
         self._logger.log_trace("Waiting for ACK to be received")
         sleep(self._timeout)
 
-        while True:
+        for _ in range(CLOSE_RETRIES):
             try:
                 self._logger.log_trace("Forwarding FIN-ACK packet")
                 self._socket.send(fin_ack_packet.to_bytes())

@@ -19,6 +19,8 @@ RECV_QUEUE_SIZE_MULTIPLIER = 3
 
 DEFAULT_WINDOW_SIZE = 10
 
+CLOSE_RETRIES = 10
+
 
 class GBNSocket:
     def __init__(self, socket, window_size=DEFAULT_WINDOW_SIZE,
@@ -125,7 +127,7 @@ class GBNSocket:
             self._logger.log_info(
                 f"Waiting for FIN packet to be acknowledged")
             self._window_cond.wait_for(
-                lambda: self._base == self._next_seq_num)
+                lambda: self._base == self._next_seq_num, self._timeout * CLOSE_RETRIES)
 
         self._close_connection()
 
@@ -136,7 +138,7 @@ class GBNSocket:
         self._logger.log_trace("Waiting for ACK to be received")
         sleep(self._timeout)
 
-        while True:
+        for _ in range(CLOSE_RETRIES):
             try:
                 self._logger.log_trace("Sending FIN-ACK packet")
                 self._socket.send(fin_ack_packet.to_bytes())
